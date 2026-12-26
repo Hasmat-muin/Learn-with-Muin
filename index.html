@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnHub BD (by BHMverse)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#12856e',
+            brandDark: '#0e6b58',
+            brandSoft: '#e8f6f1',
+            canvas: '#f6f8fb',
+            line: '#e2e8f0'
+          },
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f6f8fb;
+      color: #182230;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .star-btn {
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.16);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Header & Navigation (Zero Admin Icons/Buttons) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-line shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm group-hover:bg-brandDark transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">LearnHub BD</div>
+          <div class="text-[11px] font-medium text-slate-500">by BHMverse</div>
+        </div>
+      </button>
+
+      <!-- Main Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+        <button id="tab-courses" onclick="switchMainTab('courses')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand shadow-sm">
+          কোর্স ও ক্লাস
+        </button>
+        <button id="tab-mcq" onclick="switchMainTab('mcq')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          MCQ প্র্যাকটিস
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <section id="section-courses"></section>
+    <section id="section-mcq" class="hidden"></section>
+  </main>
+
+  <!-- Footer (Secret Trigger #2: 5 rapid clicks/taps on copyright text) -->
+  <footer class="bg-white border-t border-line py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
+      <div id="secret-footer-trigger" class="select-none cursor-default font-medium text-slate-600">© 2026 LearnHub BD · BHMverse</div>
+      <div>সব ভিডিও সরাসরি অফিসিয়াল YouTube এমবেড প্লেয়ারে চলে — প্রতিটি ভিউ মূল ক্রিয়েটরের চ্যানেলেই কাউন্ট হয়।</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: THEATER MODE VIDEO PLAYER ==================== -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-6xl overflow-hidden shadow-2xl border border-slate-200 my-auto flex flex-col lg:flex-row max-h-[94vh]">
+      <!-- Left: Video & Rating -->
+      <div class="flex-1 flex flex-col bg-slate-950 min-w-0 overflow-y-auto">
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900 text-white border-b border-slate-800">
+          <div class="min-w-0 pr-3">
+            <h3 id="modal-video-title" class="text-sm sm:text-base font-bold truncate">ভিডিও টাইটেল</h3>
+            <p id="modal-channel-subtitle" class="text-xs text-slate-400 truncate">চ্যানেলের নাম</p>
+          </div>
+          <button onclick="closeVideoModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition" aria-label="বন্ধ করুন">
+            ✕
+          </button>
+        </div>
+
+        <div class="relative w-full aspect-video bg-black shrink-0">
+          <iframe id="modal-video-iframe" class="absolute inset-0 w-full h-full" src="" title="YouTube Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+
+        <!-- 1-to-5 Star Channel Rating Widget -->
+        <div class="px-4 py-3.5 bg-slate-900 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-white">এই চ্যানেলটি কেমন লাগলো? রেটিং দিন</div>
+            <div id="modal-rating-summary" class="text-xs text-slate-400 mt-0.5">গড় রেটিং: ★ 4.8 (12টি রেটিং)</div>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1">
+            <div id="modal-star-group" class="flex items-center gap-1" role="radiogroup" aria-label="চ্যানেল রেটিং">
+              <button type="button" data-star="1" class="star-btn text-2xl text-slate-500 focus:outline-none" aria-label="1 স্টার">★</button>
+              <button type="button" data-star="2" class="star-btn text-2xl text-slate-500 focus:outline-none" aria-label="2 স্টার">★</button>
+              <button type="button" data-star="3" class="star-btn text-2xl text-slate-500 focus:outline-none" aria-label="3 স্টার">★</button>
+              <button type="button" data-star="4" class="star-btn text-2xl text-slate-500 focus:outline-none" aria-label="4 স্টার">★</button>
+              <button type="button" data-star="5" class="star-btn text-2xl text-slate-500 focus:outline-none" aria-label="5 স্টার">★</button>
+            </div>
+            <div id="modal-rating-feedback" class="text-[11px] font-medium text-amber-400 min-h-[16px]"></div>
+          </div>
+        </div>
+
+        <!-- Creator Attribution Bar -->
+        <div class="px-4 py-2.5 bg-slate-900/95 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
+          <span>সব ভিউ সরাসরি মূল ক্রিয়েটরের YouTube চ্যানেলেই কাউন্ট হয়।</span>
+          <a id="modal-youtube-link" href="#" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap shrink-0">
+            YouTube-এ দেখুন ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Local Notes Notepad -->
+      <div class="w-full lg:w-80 bg-white border-t lg:border-t-0 lg:border-l border-line flex flex-col shrink-0">
+        <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+          <div class="font-bold text-slate-800 text-sm">📝 ক্লাস নোটপ্যাড</div>
+          <span id="note-saved-badge" class="text-[11px] font-medium text-brand"></span>
+        </div>
+        <div class="p-3 flex-1 flex flex-col min-h-[180px]">
+          <textarea id="modal-notes-input" oninput="saveCurrentNote()" placeholder="এই ক্লাসের গুরুত্বপূর্ণ পয়েন্টগুলো এখানে লিখে রাখুন... (অটো-সেভ হবে)" class="w-full flex-1 min-h-[150px] p-3 text-sm bg-canvas border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand resize-none"></textarea>
+          <p class="text-[11px] text-slate-400 mt-2">নোটগুলো শুধু আপনার ব্রাউজারেই (localStorage) সংরক্ষিত থাকে।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HIDDEN ADMIN MODAL (PIN: 1234) ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl border border-line shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between bg-slate-50">
+        <h3 class="font-bold text-slate-900 text-base">ম্যানেজমেন্ট প্যানেল</h3>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="admin-pin-view" class="p-6 max-w-sm mx-auto text-center">
+        <p class="text-sm text-slate-600 mb-4">এগিয়ে যেতে ৪ সংখ্যার PIN দিন</p>
+        <input id="admin-pin-input" type="password" maxlength="10" placeholder="PIN লিখুন" class="w-full text-center text-lg tracking-widest px-4 py-2.5 border border-line rounded-xl bg-canvas focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand mb-3">
+        <p id="admin-pin-error" class="text-xs text-red-600 font-medium mb-3 hidden">ভুল PIN দিয়েছেন! আবার চেষ্টা করুন।</p>
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white font-semibold transition">প্রবেশ করুন</button>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="admin-content-view" class="hidden p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Course & Logo Management -->
+        <div class="p-4 rounded-xl bg-canvas border border-line">
+          <h4 class="font-bold text-sm text-slate-900 mb-3">🎨 কোর্স ও লোগো ম্যানেজমেন্ট</h4>
+
+          <!-- Add New Course -->
+          <div class="p-3 rounded-xl bg-white border border-line mb-3 space-y-2.5">
+            <div class="text-xs font-bold text-slate-700">➕ নতুন কোর্স যোগ করুন</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="adm-new-course-title" type="text" placeholder="কোর্সের নাম (যেমন: ভিডিও এডিটিং)" class="px-3 py-2 text-xs rounded-xl border border-line bg-canvas">
+              <input id="adm-new-course-sub" type="text" placeholder="ইংরেজি সাবটাইটেল (যেমন: Video Editing)" class="px-3 py-2 text-xs rounded-xl border border-line bg-canvas">
+              <input id="adm-new-course-desc" type="text" placeholder="সংক্ষিপ্ত বিবরণ" class="px-3 py-2 text-xs rounded-xl border border-line bg-canvas sm:col-span-2">
+              <input id="adm-new-course-icon" type="text" placeholder="ইমোজি (যেমন: 🎬)" class="px-3 py-2 text-xs rounded-xl border border-line bg-canvas">
+              <input id="adm-new-course-logo-url" type="text" placeholder="লোগো ইমেজ URL (ঐচ্ছিক)" class="px-3 py-2 text-xs rounded-xl border border-line bg-canvas">
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-canvas hover:border-brand text-xs font-semibold text-slate-700 transition">
+                📁 ছবি আপলোড (ঐচ্ছিক)
+                <input id="adm-new-course-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleNewCourseLogoFile(this)">
+              </label>
+              <div id="adm-new-course-preview" class="w-9 h-9 rounded-lg border border-line bg-canvas flex items-center justify-center overflow-hidden text-lg">✨</div>
+              <button onclick="adminAddCourse()" class="ml-auto px-4 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-semibold transition">কোর্স যোগ করুন</button>
+            </div>
+          </div>
+
+          <!-- Existing Courses Logo Editor -->
+          <div id="admin-courses-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Add Channel -->
+        <div class="p-4 rounded-xl bg-canvas border border-line">
+          <h4 class="font-bold text-sm text-slate-900 mb-3">➕ নতুন YouTube চ্যানেল যোগ করুন</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="adm-ch-course" class="px-3 py-2 text-sm rounded-xl border border-line bg-white"></select>
+            <input id="adm-ch-name" type="text" placeholder="চ্যানেলের নাম" class="px-3 py-2 text-sm rounded-xl border border-line bg-white">
+            <input id="adm-ch-subs" type="text" placeholder="সাবস্ক্রাইবার (যেমন: 120K+)" class="px-3 py-2 text-sm rounded-xl border border-line bg-white">
+            <button onclick="adminAddChannel()" class="py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-sm font-semibold transition">চ্যানেল সেভ করুন</button>
+          </div>
+        </div>
+
+        <!-- Add Video -->
+        <div class="p-4 rounded-xl bg-canvas border border-line">
+          <h4 class="font-bold text-sm text-slate-900 mb-3">➕ নতুন ক্লাস/ভিডিও যোগ করুন</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <select id="adm-vid-channel" class="px-3 py-2 text-sm rounded-xl border border-line bg-white"></select>
+            <input id="adm-vid-title" type="text" placeholder="ভিডিওর শিরোনাম" class="px-3 py-2 text-sm rounded-xl border border-line bg-white">
+            <input id="adm-vid-url" type="text" placeholder="YouTube লিংক বা Video ID" class="px-3 py-2 text-sm rounded-xl border border-line bg-white">
+            <input id="adm-vid-dur" type="text" placeholder="সময় (যেমন: 18:45)" class="px-3 py-2 text-sm rounded-xl border border-line bg-white">
+          </div>
+          <button onclick="adminAddVideo()" class="mt-3 px-5 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-sm font-semibold transition">ভিডিও যুক্ত করুন</button>
+        </div>
+
+        <!-- Manage Existing -->
+        <div>
+          <h4 class="font-bold text-sm text-slate-900 mb-2">চ্যানেল ও ভিডিও তালিকা</h4>
+          <div id="admin-lists" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // LIVE FIREBASE SYNC (Muin Type Zone MCQ Database + LearnHub Data)
+    // নিচের একই Firebase ডেটাবেসে `quizzes` ও `learnhub` আলাদা নোডে থাকবে।
+    // =========================================================================
+    const FIREBASE_DB_URL = "https://quiz-platform-af846-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_BASE = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+
+    // CLOUDINARY CONFIG (লোগো সরাসরি Cloudinary-তে আপলোড করতে এখানে বসান)
+    const CLOUDINARY_CLOUD_NAME = "ic7r87sy"; // আপনার Cloud Name বসানো হয়েছে
+    const CLOUDINARY_UPLOAD_PRESET = "bgz_products"; // আপনার Unsigned Upload Preset বসানো হয়েছে
+
+    const ADMIN_PIN = "1234";
+    const KEYS = {
+      courses: "learnhub_courses_v2",
+      channels: "learnhub_channels_v2",
+      videos: "learnhub_videos_v2",
+      ratings: "learnhub_channel_ratings"
+    };
+
+    const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+    const LETTERS = ["ক", "খ", "গ", "ঘ"];
+    const bn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[d]);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function extractYouTubeId(input) {
+      const s = String(input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    // ==================== DEFAULT DATA ====================
+    const DEFAULT_COURSES = [
+      { id: "graphics", title: "গ্রাফিক্স ডিজাইন", subtitle: "Graphics Design", icon: "🎨", logoUrl: "", bg: "bg-pink-50 text-pink-600 border-pink-100", desc: "ফটোশপ, ইলাস্ট্রেটর, লোগো ও সোশ্যাল মিডিয়া পোস্ট ডিজাইন" },
+      { id: "data-entry", title: "ডেটা এন্ট্রি ও অফিস", subtitle: "Data Entry & MS Office", icon: "📊", logoUrl: "", bg: "bg-blue-50 text-blue-600 border-blue-100", desc: "এক্সেল, ওয়ার্ড, পাওয়ারপয়েন্ট ও টাইপিং স্কিল ডেভেলপমেন্ট" },
+      { id: "govt-job", title: "১০ম–১১শ গ্রেড ও জব", subtitle: "Govt Job Preparation", icon: "🏛️", logoUrl: "", bg: "bg-emerald-50 text-emerald-700 border-emerald-100", desc: "বিসিএস, ব্যাংক ও সরকারি চাকরির বাংলা, গণিত ও সাধারণ জ্ঞান" },
+      { id: "programming", title: "প্রোগ্রামিং ও CSE", subtitle: "Programming & Web", icon: "💻", logoUrl: "", bg: "bg-indigo-50 text-indigo-600 border-indigo-100", desc: "HTML, CSS, JavaScript, Python ও কম্পিউটার সায়েন্স বেসিক" },
+      { id: "english", title: "ইংরেজি ও ভাষা শিক্ষা", subtitle: "Spoken & Grammar", icon: "🔤", logoUrl: "", bg: "bg-amber-50 text-amber-600 border-amber-100", desc: "স্পোকেন ইংলিশ, গ্রামার, ভোকাবুলারি ও জব ইংলিশ" },
+      { id: "mechanical", title: "মেকানিক্যাল ও টেক", subtitle: "Mechanical & CAD", icon: "⚙️", logoUrl: "", bg: "bg-slate-100 text-slate-700 border-slate-200", desc: "অটোক্যাড, ইঞ্জিনিয়ারিং ড্রয়িং ও ডিপ্লোমা টেকনিক্যাল ক্লাস" }
+    ];
+
+    const DEFAULT_CHANNELS = [
+      { id: "ch-gd-1", courseId: "graphics", name: "Pixel Bangla Studio", subs: "185K+", color: "#ec4899", initials: "PB", baseSum: 58, baseCount: 12 },
+      { id: "ch-gd-2", courseId: "graphics", name: "Design School BD", subs: "94K+", color: "#8b5cf6", initials: "DS", baseSum: 37, baseCount: 8 },
+      { id: "ch-de-1", courseId: "data-entry", name: "Excel Master BD", subs: "210K+", color: "#2563eb", initials: "EM", baseSum: 93, baseCount: 19 },
+      { id: "ch-de-2", courseId: "data-entry", name: "Office Skill Bangla", subs: "68K+", color: "#0891b2", initials: "OS", baseSum: 42, baseCount: 9 },
+      { id: "ch-gj-1", courseId: "govt-job", name: "BCS Care Academy", subs: "320K+", color: "#12856e", initials: "BC", baseSum: 118, baseCount: 24 },
+      { id: "ch-gj-2", courseId: "govt-job", name: "Job Prep Bangla", subs: "145K+", color: "#059669", initials: "JP", baseSum: 64, baseCount: 14 },
+      { id: "ch-pr-1", courseId: "programming", name: "Learn with CodeBD", subs: "275K+", color: "#4f46e5", initials: "LC", baseSum: 106, baseCount: 22 },
+      { id: "ch-en-1", courseId: "english", name: "Fluent Bangla English", subs: "190K+", color: "#d97706", initials: "FB", baseSum: 70, baseCount: 15 },
+      { id: "ch-me-1", courseId: "mechanical", name: "CAD & Mech BD", subs: "52K+", color: "#475569", initials: "CM", baseSum: 33, baseCount: 7 }
+    ];
+
+    const DEFAULT_VIDEOS = [
+      { id: "v1", channelId: "ch-gd-1", ytId: "IyR_uYsRdPs", title: "Adobe Photoshop বেসিক থেকে অ্যাডভান্সড — পর্ব ১", duration: "24:15" },
+      { id: "v2", channelId: "ch-gd-1", ytId: "Ib8UBwu3yGA", title: "Illustrator দিয়ে প্রফেশনাল লোগো ডিজাইন", duration: "19:40" },
+      { id: "v3", channelId: "ch-gd-2", ytId: "YqQx75OPRa0", title: "ডিজাইনের মূলনীতি: কালার, ফন্ট ও লেআউট", duration: "16:20" },
+      { id: "v4", channelId: "ch-de-1", ytId: "Vl0H-qTclOg", title: "Microsoft Excel সম্পূর্ণ বাংলা টিউটোরিয়াল", duration: "32:10" },
+      { id: "v5", channelId: "ch-de-2", ytId: "S-nHYzK-BVg", title: "অফিস ডেটা এন্ট্রি ফাস্ট করার ১০টি শর্টকাট", duration: "14:05" },
+      { id: "v6", channelId: "ch-gj-1", ytId: "rfscVS0vtbw", title: "১০ম–১১শ গ্রেড বাংলা ব্যাকরণ ও শুদ্ধ বানান", duration: "28:50" },
+      { id: "v7", channelId: "ch-gj-2", ytId: "WUvTyaaNkzM", title: "গণিতের গুরুত্বপূর্ণ শর্টকাট টেকনিক", duration: "22:30" },
+      { id: "v8", channelId: "ch-pr-1", ytId: "PkZNo7MFNFg", title: "JavaScript ফুল কোর্স বাংলায় — বিগিনার গাইড", duration: "41:00" },
+      { id: "v9", channelId: "ch-en-1", ytId: "juKd26qkNAw", title: "দৈনন্দিন ইংরেজি কথোপকথন ও গ্রামার প্র্যাকটিস", duration: "18:12" },
+      { id: "v10", channelId: "ch-me-1", ytId: "cmR9-W4S1oA", title: "AutoCAD 2D ড্রয়িং পরিচিতি ও বেসিক কমান্ড", duration: "25:40" }
+    ];
+
+    const DEMO_QUIZZES = [
+      {
+        id: "demo-bangla-1",
+        category: "বাংলা ব্যাকরণ",
+        title: "১. শুদ্ধ বানান ও ধ্বনি পরিচিতি",
+        minutes: 5,
+        questions: [
+          { q: "নিচের কোন বানানটি শুদ্ধ?", o: ["মুহুর্মুহু", "মুহুর্মূহু", "মূহুর্মুহু", "মুহূর্মুহু"], a: 0 },
+          { q: "বাংলা বর্ণমালায় স্বরবর্ণ কয়টি?", o: ["৯টি", "১০টি", "১১টি", "১২টি"], a: 2 },
+          { q: "‘সন্ধি’ ব্যাকরণের কোন অংশে আলোচিত হয়?", o: ["শব্দতত্ত্বে", "ধ্বনিতত্ত্বে", "বাক্যতত্ত্বে", "অর্থতত্ত্বে"], a: 1 },
+          { q: "নিচের কোনটি খাঁটি বাংলা উপসর্গ?", o: ["প্র", "পরা", "অঘা", "অতি"], a: 2 },
+          { q: "‘ইতোমধ্যে’ শব্দের সঠিক প্রয়োগ কোনটি?", o: ["ইতিমধ্যে", "ইতোমধ্যে", "ইতিঃমধ্যে", "ইতঃমধ্যে"], a: 1 }
+        ]
+      },
+      {
+        id: "demo-gk-1",
+        category: "১০ম–১১শ গ্রেড ও বিসিএস",
+        title: "১. বাংলাদেশ বিষয়াবলি মডেল টেস্ট",
+        minutes: 5,
+        questions: [
+          { q: "বাংলাদেশের সংবিধান কার্যকর হয় কবে?", o: ["৪ নভেম্বর ১৯৭২", "১৬ ডিসেম্বর ১৯৭২", "২৬ মার্চ ১৯৭১", "১০ জানুয়ারি ১৯৭২"], a: 1 },
+          { q: "বাংলাদেশের জাতীয় সংসদের আসন সংখ্যা কতটি?", o: ["৩০০টি", "৩৩০টি", "৩৫০টি", "৩৬০টি"], a: 2 },
+          { q: "পদ্মা বহুমুখী সেতুর দৈর্ঘ্য কত কিলোমিটার?", o: ["৫.১৫ কি.মি.", "৬.১৫ কি.মি.", "৬.২৫ কি.মি.", "৭.১৫ কি.মি."], a: 1 },
+          { q: "বাংলাদেশ প্রথম স্যাটেলাইট উৎক্ষেপণ করে কত সালে?", o: ["২০১৬ সালে", "২০১৭ সালে", "২০১৮ সালে", "২০১৯ সালে"], a: 2 }
+        ]
+      }
+    ];
+
+    // ==================== STATE ====================
+    let activeTab = "courses";
+    let currentCourseId = null;
+    let currentChannelId = null;
+    let activeVideoId = null;
+    let activeVideoChannelId = null;
+    let pendingNewCourseLogoData = "";
+
+    let quizzes = DEMO_QUIZZES.slice();
+    let mcqStep = "categories"; // categories | topics | detail | take | result
+    let mcqSearch = "";
+    let mcqCategory = "";
+    let mcqQuizId = "";
+    let mcqSession = null;
+    let mcqTimer = null;
+    let firebaseStatus = FIREBASE_BASE ? "loading" : "demo";
+
+    // ==================== STORAGE & FIREBASE SYNC HELPERS ====================
+    function getCourses() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.courses));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return DEFAULT_COURSES;
+    }
+    function setCourses(list) {
+      localStorage.setItem(KEYS.courses, JSON.stringify(list));
+      saveLearnHubToFirebase("courses", list);
+    }
+
+    function renderCourseLogoHtml(c, sizeClass = "w-12 h-12 rounded-2xl text-2xl") {
+      if (c.logoUrl) {
+        return `<div class="${sizeClass} border border-line bg-white overflow-hidden flex items-center justify-center shrink-0"><img src="${esc(c.logoUrl)}" alt="${esc(c.title)}" class="w-full h-full object-contain p-1"></div>`;
+      }
+      return `<div class="${sizeClass} border flex items-center justify-center shrink-0 ${esc(c.bg || 'bg-slate-100 text-slate-700 border-slate-200')}">${esc(c.icon || "📚")}</div>`;
+    }
+
+    function getChannels() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.channels));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return DEFAULT_CHANNELS;
+    }
+    function setChannels(list) {
+      localStorage.setItem(KEYS.channels, JSON.stringify(list));
+      saveLearnHubToFirebase("channels", list);
+    }
+
+    function getVideos() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.videos));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) {}
+      return DEFAULT_VIDEOS;
+    }
+    function setVideos(list) {
+      localStorage.setItem(KEYS.videos, JSON.stringify(list));
+      saveLearnHubToFirebase("videos", list);
+    }
+
+    function getUserRatings() {
+      try { return JSON.parse(localStorage.getItem(KEYS.ratings) || "{}"); }
+      catch (e) { return {}; }
+    }
+    function setUserRating(channelId, stars) {
+      const r = getUserRatings();
+      r[channelId] = stars;
+      localStorage.setItem(KEYS.ratings, JSON.stringify(r));
+      saveLearnHubToFirebase(`ratings/${encodeURIComponent(channelId)}`, stars);
+    }
+
+    function getChannelRatingStats(channel) {
+      const userMap = getUserRatings();
+      const userVal = Number(userMap[channel.id]) || 0;
+      const baseSum = Number(channel.baseSum) || 0;
+      const baseCount = Number(channel.baseCount) || 0;
+      const totalCount = baseCount + (userVal > 0 ? 1 : 0);
+      const totalSum = baseSum + (userVal > 0 ? userVal : 0);
+      const avg = totalCount > 0 ? (totalSum / totalCount).toFixed(1) : "0.0";
+      return { avg, count: totalCount, userVal };
+    }
+
+    async function saveLearnHubToFirebase(path, data) {
+      if (!FIREBASE_BASE) return;
+      try {
+        await fetch(`${FIREBASE_BASE}/learnhub/${path}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      } catch (e) {}
+    }
+
+    async function loadLearnHubFromFirebase() {
+      if (!FIREBASE_BASE) return;
+      try {
+        const res = await fetch(`${FIREBASE_BASE}/learnhub.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return;
+
+        let changed = false;
+        if (Array.isArray(data.courses) && data.courses.length) {
+          localStorage.setItem(KEYS.courses, JSON.stringify(data.courses));
+          changed = true;
+        }
+        if (Array.isArray(data.channels) && data.channels.length) {
+          localStorage.setItem(KEYS.channels, JSON.stringify(data.channels));
+          changed = true;
+        }
+        if (Array.isArray(data.videos) && data.videos.length) {
+          localStorage.setItem(KEYS.videos, JSON.stringify(data.videos));
+          changed = true;
+        }
+        if (data.ratings && typeof data.ratings === "object") {
+          const localRatings = getUserRatings();
+          localStorage.setItem(KEYS.ratings, JSON.stringify({ ...localRatings, ...data.ratings }));
+          changed = true;
+        }
+        if (changed && activeTab === "courses") {
+          if (currentCourseId && currentChannelId) renderVideosView(currentCourseId, currentChannelId);
+          else if (currentCourseId) renderChannelsView(currentCourseId);
+          else renderCoursesView();
+        }
+      } catch (e) {}
+    }
+
+    // ==================== NAVIGATION ====================
+    function goHome() {
+      switchMainTab("courses");
+      currentCourseId = null;
+      currentChannelId = null;
+      renderCoursesView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchMainTab(tab) {
+      activeTab = tab;
+      const isCourses = tab === "courses";
+      document.getElementById("section-courses").classList.toggle("hidden", !isCourses);
+      document.getElementById("section-mcq").classList.toggle("hidden", isCourses);
+
+      const tc = document.getElementById("tab-courses");
+      const tm = document.getElementById("tab-mcq");
+      if (isCourses) {
+        tc.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand shadow-sm";
+        tm.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+        if (currentCourseId && currentChannelId) renderVideosView(currentCourseId, currentChannelId);
+        else if (currentCourseId) renderChannelsView(currentCourseId);
+        else renderCoursesView();
+      } else {
+        tm.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-brand shadow-sm";
+        tc.className = "px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+        renderMcqSection();
+      }
+    }
+
+    // ==================== VIEW 1: COURSES SHOWCASE ====================
+    function renderCoursesView() {
+      currentCourseId = null;
+      currentChannelId = null;
+      const courses = getCourses();
+      const channels = getChannels();
+      const videos = getVideos();
+
+      const cardsHtml = courses.map((c) => {
+        const chCount = channels.filter((ch) => ch.courseId === c.id).length;
+        const chIds = channels.filter((ch) => ch.courseId === c.id).map((ch) => ch.id);
+        const vidCount = videos.filter((v) => chIds.includes(v.channelId)).length;
+
+        return `
+          <button onclick="renderChannelsView('${c.id}')" class="group text-left bg-white rounded-2xl border border-line p-5 hover:border-brand/50 hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                ${renderCourseLogoHtml(c)}
+                <span class="w-8 h-8 rounded-full bg-canvas group-hover:bg-brandSoft group-hover:text-brand text-slate-400 flex items-center justify-center transition">→</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand transition">${esc(c.title)}</h3>
+              <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-2">${esc(c.subtitle)}</p>
+              <p class="text-sm text-slate-600 line-clamp-2">${esc(c.desc)}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-3 text-xs font-semibold text-slate-500">
+              <span class="px-2.5 py-1 rounded-full bg-brandSoft text-brand">${bn(chCount)}টি চ্যানেল</span>
+              <span>${bn(vidCount)}টি ক্লাস</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("section-courses").innerHTML = `
+        <div class="mb-7 rounded-2xl bg-white border border-line p-6 sm:p-8 shadow-sm relative overflow-hidden">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandSoft text-brand text-xs font-bold mb-3">✦ ফ্রি বাংলা লার্নিং পোর্টাল</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mb-2">আপনার পছন্দের কোর্স বেছে নিন</h1>
+            <p class="text-sm sm:text-base text-slate-600">যেকোনো কোর্সে ক্লিক করে পছন্দের YouTube চ্যানেল নির্বাচন করুন এবং বিনামূল্যে সাজানো ক্লাস ও MCQ প্র্যাকটিস করুন।</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-900">সকল কোর্স (Courses)</h2>
+          <span class="text-xs font-semibold text-slate-500">${bn(courses.length)}টি ক্যাটাগরি</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          ${cardsHtml}
+        </div>
+
+        <!-- Creator Transparency & Respect Notice -->
+        <div class="mt-8 rounded-2xl bg-brandSoft/70 border border-brand/20 p-5 sm:p-6 flex flex-col sm:flex-row items-start gap-4">
+          <div class="w-11 h-11 rounded-xl bg-white border border-brand/20 text-brand flex items-center justify-center text-xl shrink-0">❤️</div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1">ক্রিয়েটরদের প্রতি আমাদের শ্রদ্ধা ও স্বচ্ছতা বার্তা</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              আমরা কোনো ক্রিয়েটরের ভিডিও কপি, ডাউনলোড বা চুরি করছি না। এই প্ল্যাটফর্মে থাকা প্রতিটি ভিডিও সরাসরি <strong>YouTube-এর অফিসিয়াল এমবেড প্লেয়ারে</strong> চলে। তাই এখানে দেখা এবং সরাসরি YouTube-এ দেখা একই কথা—<strong>প্রতিটি ভিউ, ওয়াচটাইম ও এনগেজমেন্ট সরাসরি মূল ক্রিয়েটরের চ্যানেলেই কাউন্ট হয়।</strong> আমাদের একমাত্র উদ্দেশ্য শিক্ষার্থীদের জন্য সেরা রিসোর্স এক জায়গায় সাজিয়ে দিয়ে শিক্ষামূলক চ্যানেলগুলোকে প্রমোট করা।
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== VIEW 2: CHANNELS LIST FOR A COURSE ====================
+    function renderChannelsView(courseId) {
+      currentCourseId = courseId;
+      currentChannelId = null;
+      const course = getCourses().find((c) => c.id === courseId);
+      if (!course) return renderCoursesView();
+
+      const channels = getChannels().filter((ch) => ch.courseId === courseId);
+      const videos = getVideos();
+
+      const chHtml = channels.length ? channels.map((ch) => {
+        const count = videos.filter((v) => v.channelId === ch.id).length;
+        const stats = getChannelRatingStats(ch);
+        return `
+          <button onclick="renderVideosView('${courseId}', '${ch.id}')" class="group text-left bg-white rounded-2xl border border-line p-5 hover:border-brand/50 hover:shadow-md transition-all flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-sm" style="background:${esc(ch.color)}">
+              ${esc(ch.initials || ch.name.slice(0, 2).toUpperCase())}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-bold text-slate-900 group-hover:text-brand transition truncate">${esc(ch.name)}</h3>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-bold">★ ${stats.avg} (${bn(stats.count)})</span>
+                <span class="text-slate-500 font-medium">${esc(ch.subs)} সাবস্ক্রাইবার</span>
+                <span class="text-slate-400">·</span>
+                <span class="text-brand font-semibold">${bn(count)}টি ক্লাস</span>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-canvas group-hover:bg-brandSoft group-hover:text-brand text-slate-400 flex items-center justify-center shrink-0 transition">→</span>
+          </button>
+        `;
+      }).join("") : `
+        <div class="col-span-full bg-white rounded-2xl border border-line p-8 text-center text-slate-500 text-sm">
+          এই কোর্সে এখনো কোনো চ্যানেল যুক্ত করা হয়নি।
+        </div>
+      `;
+
+      document.getElementById("section-courses").innerHTML = `
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500">
+          <button onclick="renderCoursesView()" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-brand text-slate-700 font-semibold transition">← সকল কোর্স</button>
+          <span>›</span>
+          <span class="font-bold text-slate-900">${esc(course.title)}</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 mb-6 flex items-center gap-4">
+          ${renderCourseLogoHtml(course, "w-14 h-14 rounded-2xl text-3xl")}
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">${esc(course.title)}</h1>
+            <p class="text-xs sm:text-sm text-slate-600">পছন্দের YouTube চ্যানেল বেছে নিয়ে ক্লাস শুরু করুন</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${chHtml}
+        </div>
+      `;
+    }
+
+    // ==================== VIEW 3: VIDEOS FOR A CHANNEL ====================
+    function renderVideosView(courseId, channelId) {
+      currentCourseId = courseId;
+      currentChannelId = channelId;
+      const course = getCourses().find((c) => c.id === courseId);
+      const channel = getChannels().find((ch) => ch.id === channelId);
+      if (!course || !channel) return renderCoursesView();
+
+      const videos = getVideos().filter((v) => v.channelId === channelId);
+      const stats = getChannelRatingStats(channel);
+
+      const vidHtml = videos.length ? videos.map((v) => `
+        <button onclick="openVideoModal('${v.id}')" class="group text-left bg-white rounded-2xl border border-line overflow-hidden hover:border-brand/50 hover:shadow-md transition-all flex flex-col">
+          <div class="relative aspect-video bg-slate-200 overflow-hidden">
+            <img src="https://img.youtube.com/vi/${esc(v.ytId)}/hqdefault.jpg" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full bg-white/95 text-brand flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+            </div>
+            ${v.duration ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-white text-[11px] font-semibold">${esc(v.duration)}</span>` : ""}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand transition line-clamp-2">${esc(v.title)}</h3>
+            <p class="text-xs text-slate-500 mt-2 font-medium">${esc(channel.name)}</p>
+          </div>
+        </button>
+      `).join("") : `
+        <div class="col-span-full bg-white rounded-2xl border border-line p-8 text-center text-slate-500 text-sm">
+          এই চ্যানেলে এখনো কোনো ক্লাস যুক্ত করা হয়নি।
+        </div>
+      `;
+
+      document.getElementById("section-courses").innerHTML = `
+        <div class="mb-5 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500">
+          <button onclick="renderCoursesView()" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-brand text-slate-700 font-semibold transition">সকল কোর্স</button>
+          <span>›</span>
+          <button onclick="renderChannelsView('${course.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-brand text-slate-700 font-semibold transition">${esc(course.title)}</button>
+          <span>›</span>
+          <span class="font-bold text-slate-900">${esc(channel.name)}</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-line p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl text-white font-bold flex items-center justify-center shrink-0" style="background:${esc(channel.color)}">${esc(channel.initials || "CH")}</div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900">${esc(channel.name)}</h1>
+              <div class="flex flex-wrap items-center gap-2 text-xs mt-1">
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-bold">★ ${stats.avg} (${bn(stats.count)}টি রেটিং)</span>
+                <span class="text-slate-500">${esc(channel.subs)} সাবস্ক্রাইবার</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500 bg-brandSoft/70 border border-brand/20 px-3 py-2 rounded-xl">
+            ভিডিও দেখার সময় নিচে স্টার রেটিং দিতে পারবেন ★
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          ${vidHtml}
+        </div>
+      `;
+    }
+
+    // ==================== THEATER MODE & 1-5 STAR RATING ====================
+    function openVideoModal(videoId) {
+      const video = getVideos().find((v) => v.id === videoId);
+      if (!video) return;
+      const channel = getChannels().find((ch) => ch.id === video.channelId);
+      activeVideoId = video.id;
+      activeVideoChannelId = video.channelId;
+
+      document.getElementById("modal-video-title").textContent = video.title;
+      document.getElementById("modal-channel-subtitle").textContent = channel ? channel.name : "";
+      document.getElementById("modal-video-iframe").src = `https://www.youtube.com/embed/${video.ytId}?autoplay=1&rel=0`;
+      document.getElementById("modal-youtube-link").href = `https://www.youtube.com/watch?v=${video.ytId}`;
+
+      const noteKey = `learnhub_note_${video.id}`;
+      document.getElementById("modal-notes-input").value = localStorage.getItem(noteKey) || "";
+      document.getElementById("note-saved-badge").textContent = "";
+
+      updateModalRatingUI(channel);
+      document.getElementById("video-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeVideoModal() {
+      document.getElementById("modal-video-iframe").src = "";
+      document.getElementById("video-modal").classList.add("hidden");
+      document.body.style.overflow = "";
+      activeVideoId = null;
+      activeVideoChannelId = null;
+      if (activeTab === "courses" && currentCourseId && currentChannelId) {
+        renderVideosView(currentCourseId, currentChannelId);
+      }
+    }
+
+    function saveCurrentNote() {
+      if (!activeVideoId) return;
+      localStorage.setItem(`learnhub_note_${activeVideoId}`, document.getElementById("modal-notes-input").value);
+      const badge = document.getElementById("note-saved-badge");
+      badge.textContent = "সেভ হয়েছে ✓";
+      clearTimeout(saveCurrentNote.timer);
+      saveCurrentNote.timer = setTimeout(() => { badge.textContent = ""; }, 1200);
+    }
+
+    function updateModalRatingUI(channel, hoverStar = 0) {
+      if (!channel) return;
+      const stats = getChannelRatingStats(channel);
+      document.getElementById("modal-rating-summary").textContent = `গড় রেটিং: ★ ${stats.avg} (${bn(stats.count)}টি রেটিং)`;
+
+      const activeStar = hoverStar || stats.userVal || 0;
+      document.querySelectorAll("#modal-star-group .star-btn").forEach((btn) => {
+        const s = Number(btn.dataset.star);
+        btn.classList.toggle("text-amber-400", s <= activeStar);
+        btn.classList.toggle("text-slate-500", s > activeStar);
+      });
+
+      const fb = document.getElementById("modal-rating-feedback");
+      if (stats.userVal > 0 && !hoverStar) {
+        fb.textContent = `আপনার রেটিং: ${bn(stats.userVal)}/৫ স্টার সেভ হয়েছে!`;
+      } else if (!hoverStar) {
+        fb.textContent = "";
+      }
+    }
+
+    document.querySelectorAll("#modal-star-group .star-btn").forEach((btn) => {
+      btn.addEventListener("mouseenter", () => {
+        const ch = getChannels().find((c) => c.id === activeVideoChannelId);
+        updateModalRatingUI(ch, Number(btn.dataset.star));
+      });
+      btn.addEventListener("mouseleave", () => {
+        const ch = getChannels().find((c) => c.id === activeVideoChannelId);
+        updateModalRatingUI(ch, 0);
+      });
+      btn.addEventListener("click", () => {
+        if (!activeVideoChannelId) return;
+        const stars = Number(btn.dataset.star);
+        setUserRating(activeVideoChannelId, stars);
+        const ch = getChannels().find((c) => c.id === activeVideoChannelId);
+        updateModalRatingUI(ch, 0);
+        showToast(`আপনি ${bn(stars)}/৫ স্টার রেটিং দিয়েছেন ★`);
+      });
+    });
+
+    // ==================== MCQ PRACTICE (MUIN TYPE ZONE 5-STEP FLOW) ====================
+    async function maybeLoadFirebaseQuizzes() {
+      if (!FIREBASE_BASE) return;
+      try {
+        const res = await fetch(`${FIREBASE_BASE}/quizzes.json`);
+        if (!res.ok) throw new Error("Failed");
+        const raw = await res.json();
+        const parsed = [];
+        if (raw && typeof raw === "object") {
+          Object.keys(raw).forEach((k) => {
+            if (k === "_categories") return;
+            const x = raw[k];
+            if (!x || typeof x !== "object" || !Array.isArray(x.questions)) return;
+            const qs = x.questions.filter((q) => q && q.q && Array.isArray(q.o)).map((q) => ({
+              q: String(q.q),
+              o: q.o.slice(0, 4).map((o) => String(o || "")),
+              a: Number(q.a) >= 0 && Number(q.a) < 4 ? Number(q.a) : 0,
+              image: typeof q.image === "string" && q.image.startsWith("data:image/jpeg;base64,") ? q.image : ""
+            }));
+            if (qs.length) {
+              parsed.push({
+                id: k,
+                category: String(x.category || "অন্যান্য"),
+                title: String(x.title || "নামহীন কুইজ"),
+                minutes: Math.max(1, parseInt(x.minutes, 10) || 10),
+                questions: qs
+              });
+            }
+          });
+        }
+        if (parsed.length) {
+          quizzes = parsed;
+          firebaseStatus = "synced";
+        } else {
+          firebaseStatus = "demo";
+        }
+      } catch (e) {
+        firebaseStatus = "offline";
+      }
+      if (activeTab === "mcq" && mcqStep === "categories") renderMcqSection();
+    }
+
+    function stopMcqTimer() {
+      clearInterval(mcqTimer);
+      mcqTimer = null;
+    }
+
+    function renderMcqSection() {
+      const box = document.getElementById("section-mcq");
+
+      if (mcqStep === "categories") {
+        const cats = [...new Set(quizzes.map((z) => z.category))];
+        const q = mcqSearch.trim().toLowerCase();
+        const filtered = cats.filter((c) => !q || c.toLowerCase().includes(q));
+        const statusText = firebaseStatus === "synced"
+          ? "✓ Muin Type Zone Firebase লাইভ সিঙ্ক চালু"
+          : firebaseStatus === "loading"
+            ? "Firebase থেকে কুইজ লোড হচ্ছে..."
+            : "ডেমো কুইজ চালু (Firebase অফলাইন বা ফাঁকা)";
+
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl border border-line p-6 sm:p-8 mb-6 shadow-sm">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-brandSoft text-brand text-xs font-bold mb-3">✦ ${statusText}</span>
+            <h1 class="text-2xl font-bold text-slate-900 mb-1">কোন বিষয়ে পরীক্ষা দিতে চান?</h1>
+            <p class="text-sm text-slate-600 mb-4">প্রথমে বিষয় বেছে নিন, তারপর টপিক নির্বাচন করে পরীক্ষা শুরু করুন।</p>
+            <input type="search" value="${esc(mcqSearch)}" oninput="mcqSearch=this.value; renderMcqSection()" placeholder="বিষয় খুঁজুন..." class="w-full max-w-md px-4 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map((c) => {
+              const cnt = quizzes.filter((z) => z.category === c).length;
+              return `
+                <button onclick="mcqCategory='${esc(c)}'; mcqStep='topics'; mcqSearch=''; renderMcqSection()" class="text-left bg-white rounded-2xl border border-line p-5 hover:border-brand/50 hover:shadow-md transition flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-lg font-bold text-slate-900">${esc(c)}</div>
+                    <div class="text-xs font-semibold text-brand mt-1">${bn(cnt)}টি টপিক</div>
+                  </div>
+                  <span class="w-9 h-9 rounded-full bg-brandSoft text-brand flex items-center justify-center">→</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (mcqStep === "topics") {
+        const list = quizzes.filter((z) => z.category === mcqCategory);
+        box.innerHTML = `
+          <div class="mb-4 flex items-center gap-2 text-xs sm:text-sm text-slate-500">
+            <button onclick="mcqStep='categories'; renderMcqSection()" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-brand text-slate-700 font-semibold">← সব বিষয়</button>
+            <span>›</span>
+            <span class="font-bold text-slate-900">${esc(mcqCategory)}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.map((z) => `
+              <button onclick="openMcqSetup('${z.id}')" class="text-left bg-white rounded-2xl border border-line p-5 hover:border-brand/50 hover:shadow-md transition flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">${esc(z.title)}</h3>
+                  <p class="text-xs text-slate-500 mt-1">${bn(z.questions.length)}টি প্রশ্ন · ${bn(z.minutes)} মিনিট</p>
+                </div>
+                <span class="w-9 h-9 rounded-full bg-brandSoft text-brand flex items-center justify-center">→</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else if (mcqStep === "detail") {
+        const z = quizzes.find((x) => x.id === mcqQuizId);
+        if (!z) { mcqStep = "categories"; return renderMcqSection(); }
+        box.innerHTML = `
+          <div class="max-w-xl mx-auto">
+            <div class="mb-4 flex items-center gap-2 text-xs sm:text-sm text-slate-500">
+              <button onclick="mcqStep='topics'; renderMcqSection()" class="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-brand text-slate-700 font-semibold">← ${esc(mcqCategory)}</button>
+            </div>
+            <div class="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-sm">
+              <span class="px-2.5 py-1 rounded-full bg-brandSoft text-brand text-xs font-bold">${esc(z.category)}</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3 mb-2">${esc(z.title)}</h2>
+              <p class="text-sm text-slate-600 mb-5">প্রতি ভুল উত্তরে <strong>০.৫ নম্বর</strong> কাটা হবে। উত্তর না দিলে কোনো নম্বর কাটা হবে না।</p>
+              <div class="flex flex-wrap gap-2 mb-6 text-xs font-semibold">
+                <span class="px-3 py-1.5 rounded-xl bg-canvas border border-line">মোট ${bn(z.questions.length)}টি প্রশ্ন</span>
+                <span class="px-3 py-1.5 rounded-xl bg-canvas border border-line">সময়: ${bn(z.minutes)} মিনিট</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                <label class="flex-1 text-xs font-semibold text-slate-600">
+                  পরীক্ষার প্রশ্নসংখ্যা
+                  <select id="mcq-count-select" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-line bg-canvas text-sm text-slate-900">
+                    ${Array.from({ length: z.questions.length }, (_, i) => {
+                      const n = i + 1;
+                      return `<option value="${n}" ${n === z.questions.length ? "selected" : ""}>${bn(n)}টি প্রশ্ন</option>`;
+                    }).join("")}
+                  </select>
+                </label>
+                <button onclick="startMcqExam('${z.id}')" class="px-6 py-2.5 rounded-xl bg-brand hover:bg-brandDark text-white font-bold text-sm transition">▶ পরীক্ষা শুরু</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (mcqStep === "take" && mcqSession) {
+        const s = mcqSession;
+        const n = s.questions.length;
+        const answered = s.ans.filter((x) => x >= 0).length;
+        const fmtTime = (sec) => `${bn(String(Math.floor(sec / 60)).padStart(2, "0"))}:${bn(String(sec % 60).padStart(2, "0"))}`;
+
+        const renderQCard = (q, i) => `
+          <div class="bg-white rounded-2xl border border-line p-5 mb-4 shadow-sm">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">প্রশ্ন ${bn(i + 1)}</span>
+            <p class="text-base font-bold text-slate-900 mb-3">${esc(q.q)}</p>
+            ${q.image ? `<img src="${esc(q.image)}" alt="প্রশ্নের চিত্র" class="max-h-72 rounded-xl border border-line mb-3">` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.o.map((opt, j) => opt.trim() ? `
+                <button onclick="selectMcqOpt(${i}, ${j})" class="text-left px-3.5 py-3 rounded-xl border text-sm font-medium flex items-center gap-2.5 transition ${s.ans[i] === j ? "border-brand bg-brandSoft text-slate-900" : "border-line bg-canvas hover:border-brand/40 text-slate-700"}">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${s.ans[i] === j ? "bg-brand text-white" : "bg-white border border-line text-brand"}">${LETTERS[j]}</span>
+                  <span>${esc(opt)}</span>
+                </button>
+              ` : "").join("")}
+            </div>
+          </div>
+        `;
+
+        box.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="sticky top-16 z-20 bg-canvas/95 backdrop-blur py-3 mb-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span id="mcq-timer-el" class="px-3 py-1 rounded-full bg-white border border-line">◷ ${fmtTime(s.left)}</span>
+                <span class="px-3 py-1 rounded-full bg-brandSoft text-brand">উত্তর: ${bn(answered)}/${bn(n)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleMcqMode()" class="px-3 py-1.5 rounded-lg bg-white border border-line text-xs font-semibold hover:border-brand">${s.mode === "all" ? "একটি করে দেখুন" : "সবগুলো একসাথে"}</button>
+                <button onclick="exitMcqExam()" class="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-50">বন্ধ করুন</button>
+              </div>
+            </div>
+
+            ${s.mode === "all"
+              ? s.questions.map((q, i) => renderQCard(q, i)).join("") + `
+                <div class="mt-4 text-center">
+                  <button onclick="finishMcqExam()" class="px-8 py-3 rounded-xl bg-brand hover:bg-brandDark text-white font-bold shadow-sm transition">➤ পরীক্ষা জমা দিন</button>
+                </div>`
+              : renderQCard(s.questions[s.idx], s.idx) + `
+                <div class="flex items-center justify-between gap-3">
+                  <button onclick="mcqSession.idx--; renderMcqSection()" ${s.idx === 0 ? "disabled" : ""} class="px-5 py-2.5 rounded-xl bg-white border border-line text-sm font-semibold disabled:opacity-40">← আগের</button>
+                  ${s.idx < n - 1
+                    ? `<button onclick="mcqSession.idx++; renderMcqSection()" class="px-6 py-2.5 rounded-xl bg-brand text-white text-sm font-bold">পরের →</button>`
+                    : `<button onclick="finishMcqExam()" class="px-6 py-2.5 rounded-xl bg-brand text-white text-sm font-bold">✅ সাবমিট</button>`}
+                </div>`
+            }
+          </div>
+        `;
+      } else if (mcqStep === "result" && mcqSession) {
+        const s = mcqSession;
+        let correct = 0, wrong = 0, skipped = 0;
+        s.questions.forEach((q, i) => {
+          if (s.ans[i] < 0) skipped++;
+          else if (s.ans[i] === q.a) correct++;
+          else wrong++;
+        });
+        const total = s.questions.length;
+        const score = Math.max(0, correct - wrong * 0.5);
+        const pct = Math.round((score / total) * 100);
+
+        box.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-2xl border border-line p-6 sm:p-8 text-center shadow-sm mb-6">
+              <div class="text-xs font-semibold text-slate-500">${esc(s.title)}</div>
+              <div class="text-4xl font-extrabold text-brand my-2">${bn(score)} / ${bn(total)}</div>
+              <div class="text-sm font-semibold text-slate-700 mb-5">${bn(pct)}% — ${pct >= 80 ? "🏆 চমৎকার!" : pct >= 50 ? "👍 ভালো, আরও চর্চা করুন" : "💪 আবার চেষ্টা করুন"}</div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-bold">
+                <div class="p-3 rounded-xl bg-brandSoft text-brand">উত্তর<br><span class="text-base">${bn(correct + wrong)}</span></div>
+                <div class="p-3 rounded-xl bg-emerald-50 text-emerald-700">সঠিক<br><span class="text-base">${bn(correct)}</span></div>
+                <div class="p-3 rounded-xl bg-red-50 text-red-700">ভুল<br><span class="text-base">${bn(wrong)}</span></div>
+                <div class="p-3 rounded-xl bg-red-50 text-red-700">কাটা<br><span class="text-base">${bn(wrong * 0.5)}</span></div>
+                <div class="p-3 rounded-xl bg-slate-100 text-slate-700 col-span-2 sm:col-span-1">স্কিপ<br><span class="text-base">${bn(skipped)}</span></div>
+              </div>
+              <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button onclick="startMcqExam('${s.quizId}', ${total})" class="px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-bold">🔁 আবার দিন</button>
+                <button onclick="mcqStep='categories'; renderMcqSection()" class="px-5 py-2.5 rounded-xl bg-white border border-line text-sm font-semibold">📚 সূচিপত্র</button>
+              </div>
+            </div>
+
+            <h3 class="font-bold text-slate-900 mb-3">বিস্তারিত উত্তর পর্যালোচনা</h3>
+            <div class="space-y-3">
+              ${s.questions.map((q, i) => {
+                const a = s.ans[i];
+                const badge = a < 0
+                  ? `<span class="text-slate-500">স্কিপ</span>`
+                  : a === q.a
+                    ? `<span class="text-emerald-700">✔ সঠিক</span>`
+                    : `<span class="text-red-600">✘ ভুল</span>`;
+                return `
+                  <div class="bg-white rounded-2xl border border-line p-4">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1">
+                      <span class="text-brand">প্রশ্ন ${bn(i + 1)}</span>
+                      ${badge}
+                    </div>
+                    <p class="font-semibold text-sm text-slate-900 mb-2">${esc(q.q)}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      ${q.o.map((opt, j) => {
+                        if (!opt.trim()) return "";
+                        const cls = j === q.a ? "border-emerald-400 bg-emerald-50 text-emerald-900 font-bold" : (j === a ? "border-red-400 bg-red-50 text-red-900" : "border-line bg-canvas text-slate-600");
+                        return `<div class="px-3 py-2 rounded-lg border ${cls}">${LETTERS[j]}. ${esc(opt)} ${j === q.a ? "✔" : (j === a ? "(আপনার উত্তর)" : "")}</div>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function openMcqSetup(id) {
+      mcqQuizId = id;
+      mcqStep = "detail";
+      renderMcqSection();
+    }
+
+    function startMcqExam(id, forcedCount) {
+      const z = quizzes.find((x) => x.id === id);
+      if (!z) return;
+      const sel = document.getElementById("mcq-count-select");
+      const count = forcedCount || (sel ? Number(sel.value) : z.questions.length);
+      const questions = z.questions.slice(0, count);
+      mcqSession = { quizId: z.id, title: z.title, questions, ans: questions.map(() => -1), idx: 0, mode: "all", left: z.minutes * 60 };
+      mcqStep = "take";
+      stopMcqTimer();
+      mcqTimer = setInterval(() => {
+        if (!mcqSession) return;
+        mcqSession.left--;
+        const el = document.getElementById("mcq-timer-el");
+        if (el) el.textContent = `◷ ${bn(String(Math.floor(Math.max(0, mcqSession.left) / 60)).padStart(2, "0"))}:${bn(String(Math.max(0, mcqSession.left) % 60).padStart(2, "0"))}`;
+        if (mcqSession.left <= 0) finishMcqExam();
+      }, 1000);
+      renderMcqSection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectMcqOpt(i, j) {
+      if (!mcqSession) return;
+      mcqSession.ans[i] = j;
+      renderMcqSection();
+    }
+
+    function toggleMcqMode() {
+      if (!mcqSession) return;
+      mcqSession.mode = mcqSession.mode === "all" ? "one" : "all";
+      renderMcqSection();
+    }
+
+    function exitMcqExam() {
+      stopMcqTimer();
+      mcqSession = null;
+      mcqStep = "topics";
+      renderMcqSection();
+    }
+
+    function finishMcqExam() {
+      stopMcqTimer();
+      mcqStep = "result";
+      renderMcqSection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== HIDDEN ADMIN TRIGGERS & PANEL ====================
+    function openAdminModal() {
+      document.getElementById("admin-modal").classList.remove("hidden");
+      document.getElementById("admin-pin-view").classList.remove("hidden");
+      document.getElementById("admin-content-view").classList.add("hidden");
+      document.getElementById("admin-pin-error").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+      setTimeout(() => document.getElementById("admin-pin-input").focus(), 100);
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    }
+
+    function verifyAdminPin() {
+      if (document.getElementById("admin-pin-input").value.trim() === ADMIN_PIN) {
+        document.getElementById("admin-pin-view").classList.add("hidden");
+        document.getElementById("admin-content-view").classList.remove("hidden");
+        renderAdminPanelData();
+      } else {
+        document.getElementById("admin-pin-error").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("admin-pin-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyAdminPin();
+    });
+
+    // Trigger 1: Ctrl + Shift + A (or Cmd + Shift + A)
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "A" || e.key === "a")) {
+        e.preventDefault();
+        openAdminModal();
+      }
+    });
+
+    // Trigger 2: 5 rapid clicks/taps on footer copyright
+    let footerClicks = 0;
+    let footerTimer = null;
+    document.getElementById("secret-footer-trigger").addEventListener("click", () => {
+      footerClicks++;
+      clearTimeout(footerTimer);
+      if (footerClicks >= 5) {
+        footerClicks = 0;
+        openAdminModal();
+      } else {
+        footerTimer = setTimeout(() => { footerClicks = 0; }, 2500);
+      }
+    });
+
+    // Trigger 3: ?admin=1 URL param
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      setTimeout(openAdminModal, 200);
+    }
+
+    function handleNewCourseLogoFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      uploadLogoToCloudinary(file).then((url) => {
+        pendingNewCourseLogoData = url;
+        const prev = document.getElementById("adm-new-course-preview");
+        if (prev) prev.innerHTML = `<img src="${esc(pendingNewCourseLogoData)}" class="w-full h-full object-contain p-0.5">`;
+      });
+    }
+
+    async function uploadLogoToCloudinary(file) {
+      // Cloudinary কনফিগার করা না থাকলে আগের মতোই ব্রাউজার DataURL রিটার্ন করবে
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(String(e.target.result || ""));
+          reader.readAsDataURL(file);
+        });
+      }
+      showToast("Cloudinary-তে লোগো আপলোড হচ্ছে...");
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (data && data.secure_url) return data.secure_url;
+        throw new Error("Upload failed");
+      } catch (err) {
+        showToast("Cloudinary আপলোড ব্যর্থ হয়েছে!");
+        return "";
+      }
+    }
+
+    function adminAddCourse() {
+      const title = document.getElementById("adm-new-course-title").value.trim();
+      const subtitle = document.getElementById("adm-new-course-sub").value.trim() || title;
+      const desc = document.getElementById("adm-new-course-desc").value.trim() || "নতুন কোর্সের ক্লাসসমূহ";
+      const icon = document.getElementById("adm-new-course-icon").value.trim() || "📚";
+      const urlInput = document.getElementById("adm-new-course-logo-url").value.trim();
+      const logoUrl = urlInput || pendingNewCourseLogoData || "";
+
+      if (!title) return showToast("কোর্সের নাম লিখুন!");
+
+      const list = getCourses().slice();
+      list.push({
+        id: "course-" + Date.now(),
+        title,
+        subtitle,
+        icon,
+        logoUrl,
+        bg: "bg-brandSoft text-brand border-brand/20",
+        desc
+      });
+      setCourses(list);
+
+      document.getElementById("adm-new-course-title").value = "";
+      document.getElementById("adm-new-course-sub").value = "";
+      document.getElementById("adm-new-course-desc").value = "";
+      document.getElementById("adm-new-course-icon").value = "";
+      document.getElementById("adm-new-course-logo-url").value = "";
+      document.getElementById("adm-new-course-logo-file").value = "";
+      pendingNewCourseLogoData = "";
+      const prev = document.getElementById("adm-new-course-preview");
+      if (prev) prev.textContent = "✨";
+
+      showToast("নতুন কোর্স যোগ হয়েছে ✅");
+      renderAdminPanelData();
+      if (activeTab === "courses" && !currentCourseId) renderCoursesView();
+    }
+
+    function adminUpdateCourseLogoUrl(courseId) {
+      const inp = document.getElementById(`logo-url-${courseId}`);
+      if (!inp) return;
+      const url = inp.value.trim();
+      const list = getCourses().map((c) => c.id === courseId ? { ...c, logoUrl: url } : c);
+      setCourses(list);
+      showToast("কোর্সের লোগো আপডেট হয়েছে ✅");
+      renderAdminPanelData();
+      if (activeTab === "courses" && !currentCourseId) renderCoursesView();
+    }
+
+    function adminUploadCourseLogo(courseId, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      uploadLogoToCloudinary(file).then((logoUrl) => {
+        if (!logoUrl) return;
+        const list = getCourses().map((c) => c.id === courseId ? { ...c, logoUrl } : c);
+        setCourses(list);
+        showToast("কোর্সের লোগো আপলোড হয়েছে ✅");
+        renderAdminPanelData();
+        if (activeTab === "courses" && !currentCourseId) renderCoursesView();
+      });
+    }
+
+    function adminResetCourseLogo(courseId) {
+      const list = getCourses().map((c) => c.id === courseId ? { ...c, logoUrl: "" } : c);
+      setCourses(list);
+      showToast("লোগো রিসেট হয়েছে");
+      renderAdminPanelData();
+      if (activeTab === "courses" && !currentCourseId) renderCoursesView();
+    }
+
+    function adminDeleteCourse(courseId) {
+      const list = getCourses().filter((c) => c.id !== courseId);
+      setCourses(list);
+      showToast("কোর্স মুছে ফেলা হয়েছে");
+      renderAdminPanelData();
+      if (activeTab === "courses" && !currentCourseId) renderCoursesView();
+    }
+
+    function renderAdminPanelData() {
+      const courses = getCourses();
+      const channels = getChannels();
+      const videos = getVideos();
+
+      document.getElementById("admin-courses-list").innerHTML = courses.map((c) => `
+        <div class="p-3 rounded-xl bg-white border border-line flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderCourseLogoHtml(c, "w-10 h-10 rounded-xl text-xl")}
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${esc(c.title)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${c.logoUrl ? "কাস্টম লোগো সেট আছে" : "ডিফল্ট ইমোজি"}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${c.logoUrl ? `<button onclick="adminResetCourseLogo('${c.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-600">রিসেট</button>` : ""}
+              <button onclick="adminDeleteCourse('${c.id}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[11px] font-semibold text-red-600">মুছুন</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="logo-url-${c.id}" type="text" value="${esc(c.logoUrl && c.logoUrl.startsWith('data:') ? '' : (c.logoUrl || ''))}" placeholder="ইমেজ URL বসান (PNG/JPG/SVG)" class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-lg border border-line bg-canvas">
+            <button onclick="adminUpdateCourseLogoUrl('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-brandSoft text-brand text-xs font-semibold hover:bg-brand hover:text-white transition">URL সেভ</button>
+            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-line bg-canvas hover:border-brand text-xs font-semibold text-slate-700 transition">
+              📁 আপলোড
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="adminUploadCourseLogo('${c.id}', this)">
+            </label>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("adm-ch-course").innerHTML = courses.map((c) => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+      document.getElementById("adm-vid-channel").innerHTML = channels.map((ch) => `<option value="${ch.id}">${esc(ch.name)}</option>`).join("");
+
+      document.getElementById("admin-lists").innerHTML = channels.map((ch) => {
+        const chVids = videos.filter((v) => v.channelId === ch.id);
+        return `
+          <div class="p-3 rounded-xl bg-white border border-line">
+            <div class="flex items-center justify-between font-bold text-slate-800 mb-1.5">
+              <span>${esc(ch.name)} (${bn(chVids.length)}টি ভিডিও)</span>
+              <button onclick="adminDeleteChannel('${ch.id}')" class="text-red-500 hover:underline">চ্যানেল মুছুন</button>
+            </div>
+            <div class="space-y-1 pl-2 border-l-2 border-slate-100">
+              ${chVids.map((v) => `
+                <div class="flex items-center justify-between gap-2 text-slate-600">
+                  <span class="truncate">${esc(v.title)}</span>
+                  <button onclick="adminDeleteVideo('${v.id}')" class="text-red-500 hover:underline shrink-0">মুছুন</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function adminAddChannel() {
+      const courseId = document.getElementById("adm-ch-course").value;
+      const name = document.getElementById("adm-ch-name").value.trim();
+      const subs = document.getElementById("adm-ch-subs").value.trim() || "New";
+      if (!name) return showToast("চ্যানেলের নাম লিখুন!");
+
+      const colors = ["#12856e", "#2563eb", "#7c3aed", "#db2777", "#d97706", "#0891b2"];
+      const list = getChannels().slice();
+      list.push({
+        id: "ch-" + Date.now(),
+        courseId,
+        name,
+        subs,
+        color: colors[list.length % colors.length],
+        initials: name.slice(0, 2).toUpperCase(),
+        baseSum: 5,
+        baseCount: 1
+      });
+      setChannels(list);
+      document.getElementById("adm-ch-name").value = "";
+      document.getElementById("adm-ch-subs").value = "";
+      showToast("নতুন চ্যানেল যোগ হয়েছে ✅");
+      renderAdminPanelData();
+      if (activeTab === "courses") renderCoursesView();
+    }
+
+    function adminAddVideo() {
+      const channelId = document.getElementById("adm-vid-channel").value;
+      const title = document.getElementById("adm-vid-title").value.trim();
+      const ytId = extractYouTubeId(document.getElementById("adm-vid-url").value);
+      const duration = document.getElementById("adm-vid-dur").value.trim();
+      if (!title || !ytId) return showToast("সঠিক শিরোনাম ও YouTube লিংক/ID দিন!");
+
+      const list = getVideos().slice();
+      list.unshift({ id: "v-" + Date.now(), channelId, ytId, title, duration });
+      setVideos(list);
+      document.getElementById("adm-vid-title").value = "";
+      document.getElementById("adm-vid-url").value = "";
+      document.getElementById("adm-vid-dur").value = "";
+      showToast("ভিডিও যুক্ত হয়েছে ✅");
+      renderAdminPanelData();
+      if (activeTab === "courses" && currentCourseId && currentChannelId) renderVideosView(currentCourseId, currentChannelId);
+    }
+
+    function adminDeleteChannel(id) {
+      setChannels(getChannels().filter((c) => c.id !== id));
+      setVideos(getVideos().filter((v) => v.channelId !== id));
+      renderAdminPanelData();
+      if (activeTab === "courses") renderCoursesView();
+    }
+
+    function adminDeleteVideo(id) {
+      setVideos(getVideos().filter((v) => v.id !== id));
+      renderAdminPanelData();
+      if (activeTab === "courses" && currentCourseId && currentChannelId) renderVideosView(currentCourseId, currentChannelId);
+    }
+
+    // Initialize
+    renderCoursesView();
+    loadLearnHubFromFirebase();
+    maybeLoadFirebaseQuizzes();
+  </script>
+</body>
+</html>
