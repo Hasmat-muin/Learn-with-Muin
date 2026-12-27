@@ -67,7 +67,7 @@
           <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-slate-900 leading-tight mb-1.5 sm:mb-2">
             আপনার পছন্দের কোর্স বেছে নিন
           </h1>
-          <p class="text-[11px] sm:text-sm text-slate-600 leading-relaxed mb-3 sm:mb-5 line-clamp-2 sm:line-clamp-none">
+          <p id="heroInstructionText" class="text-[11px] sm:text-sm text-slate-600 leading-relaxed mb-3 sm:mb-5 line-clamp-2 sm:line-clamp-none">
             যেকোনো কোর্সে ক্লিক করে পছন্দের YouTube চ্যানেল নির্বাচন করুন এবং বিনামূল্যে সাজানো ক্লাস ও MCQ প্র্যাকটিস করুন।
           </p>
 
@@ -302,7 +302,7 @@
 
   <script>
     // ================= BACKEND & MEDIA CONFIG =================
-    const FIREBASE_DB_URL = ""; // Paste your Firebase Realtime Database URL here
+    const FIREBASE_DB_URL = "https://quiz-platform-af846-default-rtdb.asia-southeast1.firebasedatabase.app";
     const CLOUDINARY_CLOUD_NAME = "ic7r87sy";
     const CLOUDINARY_UPLOAD_PRESET = "bgz_products";
     const ADMIN_PIN = "1234";
@@ -552,6 +552,8 @@
       selectedCourseId = courseId;
       const course = dbState.courses.find((c) => c.id === courseId);
       if (!course) return;
+      const heroInst = document.getElementById("heroInstructionText");
+      if (heroInst) heroInst.style.display = "none";
       document.getElementById("coursesListSection").classList.add("hidden");
       document.getElementById("videosSection").classList.add("hidden");
       document.getElementById("channelsSection").classList.remove("hidden");
@@ -632,6 +634,8 @@
     }
 
     function backToCourses() {
+      const heroInst = document.getElementById("heroInstructionText");
+      if (heroInst) heroInst.style.display = "block";
       document.getElementById("channelsSection").classList.add("hidden");
       document.getElementById("videosSection").classList.add("hidden");
       document.getElementById("coursesListSection").classList.remove("hidden");
