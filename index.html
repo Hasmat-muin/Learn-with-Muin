@@ -866,7 +866,7 @@
       const avg = r.count ? (r.sum / r.count).toFixed(1) : "0.0";
       const myRating = userRatings[channelId] || 0;
 
-      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-amber-400 text-xs leading-none">★</span> <span class="font-bold text-slate-900">${avg}</span> <span class="text-slate-500">(${toBn(r.count)})</span>`;
+      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-emerald-600 text-xs leading-none">★</span> <span class="font-bold text-slate-900">${avg}</span> <span class="text-slate-500">(${toBn(r.count)} জন)</span>`;
       document.getElementById("ratingFeedbackText").textContent = myRating ? `আপনি: ${toBn(myRating)}★` : "";
 
       document.getElementById("starRatingButtons").innerHTML = [1, 2, 3, 4, 5].map((s) => `
