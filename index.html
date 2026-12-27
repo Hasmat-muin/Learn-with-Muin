@@ -41,12 +41,12 @@
 
       <!-- Nav Tabs -->
       <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1 rounded-xl">
-        <button id="navCoursesBtn" onclick="switchTab('courses')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-emerald-700 shadow-sm">
+        <button id="navCoursesBtn" onclick="goHome()" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-emerald-700 shadow-sm">
           কোর্স ও ক্লাস
         </button>
-        <button id="navMcqBtn" onclick="switchTab('mcq')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+        <a id="navMcqBtn" href="quiz.html" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-block">
           MCQ প্র্যাকটিস
-        </button>
+        </a>
       </nav>
     </div>
   </header>
@@ -57,7 +57,7 @@
     <!-- ======================= COURSES VIEW ======================= -->
     <section id="coursesView" class="space-y-6">
 
-      <!-- Hero Box (CRITICAL: Side-by-side on BOTH mobile and desktop) -->
+      <!-- Hero Box (Side-by-side on BOTH mobile and desktop) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 md:p-8 flex flex-row items-center justify-between gap-3 sm:gap-6">
         <!-- Left Content -->
         <div class="flex-1 min-w-0">
@@ -166,38 +166,6 @@
       </div>
     </section>
 
-    <!-- ======================= MCQ VIEW ======================= -->
-    <section id="mcqView" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 class="text-xl font-bold text-slate-900 mb-1">MCQ প্র্যাকটিস</h2>
-        <p class="text-sm text-slate-600">প্রতিটি ভুল উত্তরের জন্য <span class="font-semibold text-rose-600">-0.5 নেগেটিভ মার্কিং</span> প্রযোজ্য।</p>
-      </div>
-
-      <div id="mcqCategoryScreen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <div id="mcqQuizScreen" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <button onclick="exitQuiz()" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← বের হন</button>
-          <span id="quizProgressBadge" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full"></span>
-        </div>
-        <div id="quizQuestionText" class="text-base sm:text-lg font-bold text-slate-900"></div>
-        <div id="quizOptionsContainer" class="space-y-2.5"></div>
-        <div class="flex justify-end">
-          <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
-            পরবর্তী প্রশ্ন →
-          </button>
-        </div>
-      </div>
-
-      <div id="mcqResultScreen" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-4">
-        <div class="text-4xl">🎯</div>
-        <h3 class="text-xl font-bold text-slate-900">পরীক্ষা সম্পন্ন হয়েছে!</h3>
-        <div id="quizScoreSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto"></div>
-        <button onclick="exitQuiz()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold">
-          অন্য বিষয় প্র্যাকটিস করুন
-        </button>
-      </div>
-    </section>
   </main>
 
   <!-- Footer (Secret Trigger: 5 rapid clicks open Admin Panel) -->
@@ -326,21 +294,9 @@
       { id: "vid_2", channelId: "ch_ex_1", title: "Excel Complete Beginner Playlist", url: "https://www.youtube.com/playlist?list=PLrRPvpgDmw0n34OMFECPNys_3_rH90P9u", note: "পুরো এক্সেল প্লেলিস্ট সিরিয়ালি দেখুন।" }
     ];
 
-    const DEMO_QUIZZES = {
-      "কম্পিউটার বেসিক": [
-        { q: "কম্পিউটারের মস্তিষ্ক কোনটিকে বলা হয়?", options: ["RAM", "CPU", "ROM", "Hard Disk"], ans: 1 },
-        { q: "Ctrl + C কী কাজে ব্যবহৃত হয়?", options: ["Paste", "Cut", "Copy", "Save"], ans: 2 }
-      ],
-      "গ্রাফিক্স ও এক্সেল": [
-        { q: "Adobe Photoshop মূলত কী ধরনের সফটওয়্যার?", options: ["ভিডিও এডিটর", "রাস্টার গ্রাফিক্স এডিটর", "ওয়ার্ড প্রসেসর", "ডেটাবেস"], ans: 1 },
-        { q: "Microsoft Excel-এ ফর্মুলা শুরু হয় কোন চিহ্ন দিয়ে?", options: ["+", "=", "#", "@"], ans: 1 }
-      ]
-    };
-
     // ================= STATE =================
     const STORAGE_KEY = "learnhub_bd_state_v1";
     let dbState = loadLocalState();
-    let quizzes = DEMO_QUIZZES;
     let selectedCourseId = null;
     let selectedChannelId = null;
     let pendingNewCourseLogo = "";
@@ -420,15 +376,12 @@
       return { url: data.secure_url, type: isVideo ? "video" : "image" };
     }
 
-    // ================= FIREBASE SYNC (Graceful Fallback) =================
+    // ================= FIREBASE SYNC =================
     async function loadFromFirebase() {
       const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
       if (base) {
         try {
-          const [lhRes, qzRes] = await Promise.all([
-            fetch(`${base}/learnhub.json`),
-            fetch(`${base}/quizzes.json`)
-          ]);
+          const lhRes = await fetch(`${base}/learnhub.json`);
           if (lhRes.ok) {
             const lhData = await lhRes.json();
             if (lhData && typeof lhData === "object") {
@@ -443,12 +396,6 @@
               saveLocalState();
             }
           }
-          if (qzRes.ok) {
-            const qzData = await qzRes.json();
-            if (qzData && typeof qzData === "object" && Object.keys(qzData).length > 0) {
-              quizzes = qzData;
-            }
-          }
         } catch (e) {
           console.warn("Firebase unavailable, using local default data:", e);
         }
@@ -456,7 +403,6 @@
       renderBrandLogo();
       renderHeroAd();
       renderCourses();
-      renderMcqCategories();
       populateAdminSelects();
     }
 
@@ -465,11 +411,14 @@
       const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
       if (!base) return;
       try {
-        await fetch(`${base}/learnhub.json`, {
+        const res = await fetch(`${base}/learnhub.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(dbState)
         });
+        if (!res.ok) {
+          alert("Firebase-এ সেভ হয়নি! Error: " + res.status);
+        }
       } catch (e) {
         console.warn("Firebase save skipped:", e);
       }
@@ -648,153 +597,7 @@
     }
 
     function goHome() {
-      switchTab("courses");
       backToCourses();
-    }
-
-    function switchTab(tab) {
-      const cBtn = document.getElementById("navCoursesBtn");
-      const mBtn = document.getElementById("navMcqBtn");
-      if (tab === "courses") {
-        document.getElementById("coursesView").classList.remove("hidden");
-        document.getElementById("mcqView").classList.add("hidden");
-        cBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-emerald-700 shadow-sm";
-        mBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
-      } else {
-        document.getElementById("coursesView").classList.add("hidden");
-        document.getElementById("mcqView").classList.remove("hidden");
-        mBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-emerald-700 shadow-sm";
-        cBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
-      }
-    }
-
-    // ================= MCQ ENGINE (-0.5 Negative Marking) =================
-    let activeQuestions = [];
-    let qIndex = 0;
-    let correctCount = 0;
-    let wrongCount = 0;
-
-    function normalizeQuizzes() {
-      const out = {};
-      if (!quizzes || typeof quizzes !== "object") return out;
-
-      Object.keys(quizzes).forEach((k) => {
-        if (k === "_categories") return;
-
-        const item = quizzes[k];
-        if (!item) return;
-
-        if (Array.isArray(item)) {
-          if (!out[k]) out[k] = [];
-          item.forEach((q) => {
-            out[k].push({
-              q: q.q || q.question || "",
-              options: q.o || q.options || [],
-              ans: typeof q.a === "number" ? q.a : (typeof q.ans === "number" ? q.ans : 0),
-              image: q.image || ""
-            });
-          });
-        } else if (typeof item === "object" && item.questions) {
-          const qsArr = Array.isArray(item.questions) ? item.questions : Object.values(item.questions);
-          const topicName = item.title ? `${item.category ? item.category + " — " : ""}${item.title}` : (item.category || k);
-
-          if (!out[topicName]) out[topicName] = [];
-          qsArr.forEach((q) => {
-            if (!q) return;
-            const opts = Array.isArray(q.o) ? q.o : (Array.isArray(q.options) ? q.options : Object.values(q.o || {}));
-            out[topicName].push({
-              q: q.q || q.question || "",
-              options: opts,
-              ans: typeof q.a === "number" ? q.a : (typeof q.ans === "number" ? q.ans : (parseInt(q.a, 10) || 0)),
-              image: (typeof q.image === "string" && q.image.startsWith("data:image/")) ? q.image : ""
-            });
-          });
-        }
-      });
-      return out;
-    }
-
-    function renderMcqCategories() {
-      const normalized = normalizeQuizzes();
-      const el = document.getElementById("mcqCategoryScreen");
-      const cats = Object.keys(normalized);
-      if (!cats.length) {
-        el.innerHTML = `<div class="col-span-full text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">কোনো MCQ কুইজ পাওয়া যায়নি।</div>`;
-        return;
-      }
-      el.innerHTML = cats.map((cat) => {
-        const list = normalized[cat] || [];
-        return `
-          <button onclick="startQuiz('${cat.replace(/'/g, "\\'")}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md p-5 transition space-y-1">
-            <div class="font-bold text-slate-900">${cat}</div>
-            <div class="text-xs text-slate-500">${toBn(list.length)}টি প্রশ্ন • -০.৫ নেগেটিভ মার্কিং</div>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function startQuiz(cat) {
-      const normalized = normalizeQuizzes();
-      activeQuestions = normalized[cat] || [];
-      if (!activeQuestions.length) return;
-      qIndex = 0; correctCount = 0; wrongCount = 0;
-      document.getElementById("mcqCategoryScreen").classList.add("hidden");
-      document.getElementById("mcqResultScreen").classList.add("hidden");
-      document.getElementById("mcqQuizScreen").classList.remove("hidden");
-      showQuestion();
-    }
-
-    function showQuestion() {
-      const q = activeQuestions[qIndex];
-      document.getElementById("quizProgressBadge").textContent = `প্রশ্ন ${toBn(qIndex + 1)} / ${toBn(activeQuestions.length)}`;
-      const imgHtml = q.image ? `<img src="${q.image}" alt="প্রশ্নের চিত্র" class="max-h-60 rounded-xl border border-slate-200 my-3 object-contain bg-white" />` : "";
-      document.getElementById("quizQuestionText").innerHTML = `${q.q || q.question || ""}${imgHtml}`;
-      document.getElementById("nextQuestionBtn").classList.add("hidden");
-      const opts = q.options || [];
-      document.getElementById("quizOptionsContainer").innerHTML = opts.map((opt, idx) => `
-        <button onclick="answerQuestion(${idx}, this)" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium transition">
-          ${opt}
-        </button>
-      `).join("");
-    }
-
-    function answerQuestion(idx, btn) {
-      const q = activeQuestions[qIndex];
-      const correctIdx = typeof q.ans === "number" ? q.ans : q.answer;
-      const buttons = document.querySelectorAll("#quizOptionsContainer button");
-      buttons.forEach((b) => { b.disabled = true; });
-      if (idx === correctIdx) {
-        correctCount++;
-        btn.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-800");
-      } else {
-        wrongCount++;
-        btn.classList.add("bg-rose-50", "border-rose-500", "text-rose-800");
-        if (buttons[correctIdx]) buttons[correctIdx].classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-800");
-      }
-      document.getElementById("nextQuestionBtn").classList.remove("hidden");
-    }
-
-    function nextQuestion() {
-      qIndex++;
-      if (qIndex < activeQuestions.length) {
-        showQuestion();
-      } else {
-        const score = (correctCount - wrongCount * 0.5).toFixed(2);
-        document.getElementById("mcqQuizScreen").classList.add("hidden");
-        document.getElementById("mcqResultScreen").classList.remove("hidden");
-        document.getElementById("quizScoreSummary").innerHTML = `
-          <div class="p-3 bg-slate-50 rounded-xl"><div class="text-xs text-slate-500">মোট প্রশ্ন</div><div class="font-bold text-lg">${toBn(activeQuestions.length)}</div></div>
-          <div class="p-3 bg-emerald-50 rounded-xl"><div class="text-xs text-emerald-700">সঠিক</div><div class="font-bold text-lg text-emerald-700">${toBn(correctCount)}</div></div>
-          <div class="p-3 bg-rose-50 rounded-xl"><div class="text-xs text-rose-700">ভুল</div><div class="font-bold text-lg text-rose-700">${toBn(wrongCount)}</div></div>
-          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-800">প্রাপ্ত নম্বর</div><div class="font-bold text-lg text-emerald-800">${toBn(score)}</div></div>
-        `;
-      }
-    }
-
-    function exitQuiz() {
-      document.getElementById("mcqQuizScreen").classList.add("hidden");
-      document.getElementById("mcqResultScreen").classList.add("hidden");
-      document.getElementById("mcqCategoryScreen").classList.remove("hidden");
     }
 
     // ================= HIDDEN ADMIN PANEL =================
