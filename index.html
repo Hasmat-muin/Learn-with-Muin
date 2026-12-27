@@ -114,17 +114,32 @@
         <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
       </div>
 
-      <!-- Theater Mode / Videos View -->
+      <!-- Theater Mode / Videos View (Updated Layout per Sketch) -->
       <div id="videosSection" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button onclick="backToChannels()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
-            ← চ্যানেল তালিকায় ফিরে যান
-          </button>
-          <div id="channelRatingHeader" class="flex items-center gap-2 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs"></div>
+
+        <!-- Top Bar: Channel Logo + Name (Left) | Rating Box with Colorless->Golden Stars (Right) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="activeChannelLogo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-rose-50 flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <h2 id="activeChannelName" class="font-bold text-slate-900 text-base sm:text-lg truncate leading-tight"></h2>
+              <button onclick="backToChannels()" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition mt-0.5">
+                ← চ্যানেল তালিকায় ফিরে যান
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Rating Box (Stars start colorless, turn golden on select/hover) -->
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 shrink-0">
+            <div id="channelRatingHeader" class="flex items-center gap-1 text-xs text-slate-700 whitespace-nowrap"></div>
+            <div class="flex items-center gap-0.5" id="starRatingButtons" onmouseleave="updateStarHoverUI(0)"></div>
+            <span id="ratingFeedbackText" class="text-[10px] font-semibold text-emerald-700 hidden sm:inline"></span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-          <div class="lg:col-span-2 space-y-3 sm:space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+          <!-- Left: Video Player & Title Card -->
+          <div class="lg:col-span-2 flex flex-col gap-3 sm:gap-4">
             <div class="bg-black rounded-2xl overflow-hidden aspect-video shadow-md border border-slate-800">
               <iframe id="theaterIframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
@@ -147,17 +162,10 @@
             </div>
           </div>
 
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-              <h4 class="font-bold text-slate-900 text-sm">এই চ্যানেলের ক্লাস সমূহ</h4>
-              <div id="videosList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-              <div class="font-bold text-slate-900 text-sm">এই চ্যানেলটি কেমন লাগলো? রেটিং দিন</div>
-              <div id="starRatingButtons" class="flex items-center gap-1.5"></div>
-              <div id="ratingFeedbackText" class="text-xs text-slate-500"></div>
-            </div>
+          <!-- Right: Taller Classes List Box -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
+            <h4 class="font-bold text-slate-900 text-sm mb-3 shrink-0">এই চ্যানেলের ক্লাস সমূহ</h4>
+            <div id="videosList" class="space-y-2 flex-1 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -312,7 +320,6 @@
             </div>
           </div>
 
-          <!-- Add new video directly inside the selected channel -->
           <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
             <div class="text-xs font-bold text-emerald-800">নির্বাচিত চ্যানেলে নতুন ক্লাস যোগ করুন:</div>
             <input id="newVideoTitle" placeholder="ক্লাস বা প্লেলিস্টের শিরোনাম" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" />
@@ -321,7 +328,6 @@
             <button onclick="addVideo()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">+ এই চ্যানেলে ক্লাস যোগ করুন</button>
           </div>
 
-          <!-- Ordered List of Videos for the Selected Channel -->
           <div class="pt-2 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-800">ক্লাস তালিকা (↑ ↓ দিয়ে ক্রম পরিবর্তন করুন):</span>
@@ -366,8 +372,10 @@
     // ================= STATE =================
     const STORAGE_KEY = "learnhub_bd_state_v1";
     const COMPLETED_KEY = "muin_spark_completed_videos_v1";
+    const USER_RATINGS_KEY = "muin_spark_user_ratings_v1";
     let dbState = loadLocalState();
     let completedVideos = loadCompletedVideos();
+    let userRatings = loadUserRatings();
     let selectedCourseId = null;
     let selectedChannelId = null;
     let playingVideoId = null;
@@ -408,13 +416,20 @@
       try {
         const arr = JSON.parse(localStorage.getItem(COMPLETED_KEY));
         return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
-
     function saveCompletedVideos() {
       try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedVideos)); } catch (e) {}
+    }
+
+    function loadUserRatings() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(USER_RATINGS_KEY));
+        return obj && typeof obj === "object" ? obj : {};
+      } catch (e) { return {}; }
+    }
+    function saveUserRatings() {
+      try { localStorage.setItem(USER_RATINGS_KEY, JSON.stringify(userRatings)); } catch (e) {}
     }
 
     // ================= HELPERS =================
@@ -666,9 +681,25 @@
 
     function openChannel(channelId) {
       selectedChannelId = channelId;
+      const ch = dbState.channels.find((x) => x.id === channelId);
       document.getElementById("heroBoxSection").classList.add("hidden");
       document.getElementById("channelsSection").classList.add("hidden");
       document.getElementById("videosSection").classList.remove("hidden");
+
+      // Populate Channel Logo & Name in the top bar
+      const logoBox = document.getElementById("activeChannelLogo");
+      const nameBox = document.getElementById("activeChannelName");
+      if (ch) {
+        nameBox.textContent = ch.name;
+        if (ch.logo) {
+          logoBox.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shrink-0";
+          logoBox.innerHTML = `<img src="${ch.logo}" alt="${ch.name}" class="w-full h-full object-cover" />`;
+        } else {
+          logoBox.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-rose-100 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0";
+          logoBox.innerHTML = `<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        }
+      }
+
       renderVideosList(channelId);
       const list = dbState.videos.filter((v) => v.channelId === channelId);
       if (!list.length) {
@@ -749,21 +780,54 @@
       if (selectedChannelId) renderVideosList(selectedChannelId);
     }
 
+    // ================= STAR RATING (Colorless initially -> Golden) =================
     function renderRatingUI(channelId) {
       const r = dbState.ratings[channelId] || { sum: 0, count: 0 };
       const avg = r.count ? (r.sum / r.count).toFixed(1) : "0.0";
-      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-amber-500">★</span> <span class="font-bold">${avg}</span> (${toBn(r.count)} জন)`;
+      const myRating = userRatings[channelId] || 0;
+
+      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-amber-400 text-sm leading-none">★</span> <span class="font-bold text-slate-900">${avg}</span> <span class="text-slate-500">(${toBn(r.count)} জন)</span>`;
+      document.getElementById("ratingFeedbackText").textContent = myRating ? `আপনি: ${toBn(myRating)}★` : "";
+
       document.getElementById("starRatingButtons").innerHTML = [1, 2, 3, 4, 5].map((s) => `
-        <button onclick="submitRating('${channelId}', ${s})" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-amber-50 hover:border-amber-400 text-amber-500 text-lg leading-none transition" title="${s} স্টার">★</button>
+        <button
+          data-star="${s}"
+          onmouseenter="updateStarHoverUI(${s})"
+          onclick="submitRating('${channelId}', ${s})"
+          class="text-xl leading-none transition-colors duration-150 ${s <= myRating ? 'text-amber-400' : 'text-slate-300'}"
+          title="${s} স্টার"
+        >★</button>
       `).join("");
+    }
+
+    function updateStarHoverUI(hoverStar) {
+      const myRating = userRatings[selectedChannelId] || 0;
+      const activeCount = hoverStar > 0 ? hoverStar : myRating;
+      const buttons = document.querySelectorAll("#starRatingButtons button");
+      buttons.forEach((btn) => {
+        const val = Number(btn.getAttribute("data-star"));
+        if (val <= activeCount) {
+          btn.classList.remove("text-slate-300");
+          btn.classList.add("text-amber-400");
+        } else {
+          btn.classList.remove("text-amber-400");
+          btn.classList.add("text-slate-300");
+        }
+      });
     }
 
     async function submitRating(channelId, stars) {
       if (!dbState.ratings[channelId]) dbState.ratings[channelId] = { sum: 0, count: 0 };
-      dbState.ratings[channelId].sum += stars;
-      dbState.ratings[channelId].count += 1;
+      const prev = userRatings[channelId] || 0;
+      if (prev > 0) {
+        dbState.ratings[channelId].sum = dbState.ratings[channelId].sum - prev + stars;
+      } else {
+        dbState.ratings[channelId].sum += stars;
+        dbState.ratings[channelId].count += 1;
+      }
+      userRatings[channelId] = stars;
+      saveUserRatings();
       renderRatingUI(channelId);
-      document.getElementById("ratingFeedbackText").textContent = `ধন্যবাদ! আপনি ${toBn(stars)} স্টার দিয়েছেন।`;
       showToast(`আপনি ${toBn(stars)}/৫ স্টার রেটিং দিয়েছেন ★`);
       await saveToFirebase();
     }
@@ -948,12 +1012,10 @@
       const newIdx = idx + direction;
       if (idx === -1 || newIdx < 0 || newIdx >= chVideos.length) return;
 
-      // Swap order inside this channel's array
       const temp = chVideos[idx];
       chVideos[idx] = chVideos[newIdx];
       chVideos[newIdx] = temp;
 
-      // Rebuild global videos array preserving other channels' order
       const otherVideos = dbState.videos.filter((v) => v.channelId !== selectedChId);
       dbState.videos = [...otherVideos, ...chVideos];
 
