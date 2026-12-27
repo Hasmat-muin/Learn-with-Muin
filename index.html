@@ -18,33 +18,40 @@
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* ফ্রেম-রেসপন্সিভ ফন্ট সাইজ (স্ক্রিনের মাপ অনুযায়ী ছোট-বড় হবে) */
+    .fluid-brand { font-size: clamp(13px, 3.6vw, 18px); }
+    .fluid-sub { font-size: clamp(9px, 2.2vw, 11px); }
+    .fluid-nav { font-size: clamp(10px, 2.7vw, 14px); }
+    .fluid-hero-title { font-size: clamp(13px, 3.8vw, 30px); }
+    .fluid-hero-desc { font-size: clamp(9px, 2.4vw, 14px); }
+    .fluid-sec-title { font-size: clamp(15px, 4vw, 20px); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Header -->
+  <!-- Header (Responsive single-line on ALL screens) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Brand Button -->
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div id="brandLogoContainer" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm overflow-hidden shrink-0 transition group-hover:bg-emerald-700">
+      <button onclick="goHome()" class="flex items-center gap-1.5 sm:gap-2.5 text-left group focus:outline-none min-w-0">
+        <div id="brandLogoContainer" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm overflow-hidden shrink-0 transition group-hover:bg-emerald-700">
           <!-- Default White Thunder SVG Icon -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
           </svg>
         </div>
-        <div>
-          <div class="font-bold text-slate-900 leading-tight text-base sm:text-lg group-hover:text-emerald-700 transition">LearnHub BD</div>
-          <div class="text-[11px] text-slate-500 leading-tight">by BHMverse</div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 leading-tight fluid-brand whitespace-nowrap group-hover:text-emerald-700 transition">LearnHub BD</div>
+          <div class="text-slate-500 leading-tight fluid-sub whitespace-nowrap">by BHMverse</div>
         </div>
       </button>
 
-      <!-- Nav Tabs -->
-      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1 rounded-xl">
-        <button id="navCoursesBtn" onclick="goHome()" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-emerald-700 shadow-sm">
+      <!-- Nav Tabs (Never wraps to 2 lines) -->
+      <nav class="flex items-center gap-1 sm:gap-2 bg-slate-100 p-0.5 sm:p-1 rounded-lg sm:rounded-xl shrink-0">
+        <button id="navCoursesBtn" onclick="goHome()" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-md sm:rounded-lg fluid-nav whitespace-nowrap font-semibold transition bg-white text-emerald-700 shadow-sm">
           কোর্স ও ক্লাস
         </button>
-        <a id="navMcqBtn" href="quiz.html" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 inline-block">
+        <a id="navMcqBtn" href="quiz.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-md sm:rounded-lg fluid-nav whitespace-nowrap font-semibold transition text-slate-600 hover:text-slate-900 inline-block">
           MCQ প্র্যাকটিস
         </a>
       </nav>
@@ -52,22 +59,22 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-7 space-y-5 sm:space-y-6">
 
     <!-- ======================= COURSES VIEW ======================= -->
-    <section id="coursesView" class="space-y-6">
+    <section id="coursesView" class="space-y-5 sm:space-y-6">
 
       <!-- Hero Box (Responsive same-to-same shape on BOTH mobile and desktop) -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 sm:p-6 md:p-8 flex flex-row items-center justify-between gap-2.5 sm:gap-6">
         <!-- Left Content -->
         <div class="flex-1 min-w-0">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] sm:text-xs font-semibold mb-1.5 sm:mb-3 border border-emerald-100">
+          <span class="inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 fluid-sub whitespace-nowrap font-semibold mb-1 sm:mb-3 border border-emerald-100">
             ✦ ফ্রি বাংলা লার্নিং পোর্টাল
           </span>
-          <h1 class="text-sm sm:text-2xl md:text-3xl font-bold text-slate-900 leading-tight mb-1 sm:mb-2">
+          <h1 class="font-bold text-slate-900 leading-tight fluid-hero-title mb-1 sm:mb-2">
             আপনার পছন্দের কোর্স বেছে নিন
           </h1>
-          <p id="heroInstructionText" class="text-[10px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed mb-2 sm:mb-5 line-clamp-2 sm:line-clamp-none">
+          <p id="heroInstructionText" class="text-slate-600 leading-snug sm:leading-relaxed fluid-hero-desc mb-2 sm:mb-5 line-clamp-2 sm:line-clamp-none">
             যেকোনো কোর্সে ক্লিক করে পছন্দের YouTube চ্যানেল নির্বাচন করুন এবং বিনামূল্যে সাজানো ক্লাস ও MCQ প্র্যাকটিস করুন।
           </p>
 
@@ -78,7 +85,7 @@
               type="text"
               oninput="renderCourses()"
               placeholder="কোর্স খুঁজুন..."
-              class="w-full pl-7 sm:pl-10 pr-2 py-1.5 sm:py-2.5 text-[10px] sm:text-sm rounded-lg sm:rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+              class="w-full pl-6 sm:pl-10 pr-2 py-1 sm:py-2.5 text-[10px] sm:text-sm rounded-lg sm:rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
             />
             <svg class="w-3 h-3 sm:w-4 sm:h-4 text-slate-400 absolute left-2 sm:left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
@@ -87,53 +94,53 @@
         </div>
 
         <!-- Right Ad Slot (Always keeps 16:9 proportional shape on mobile & desktop) -->
-        <div id="heroAdContainer" class="flex items-center justify-center shrink-0 w-[38%] sm:w-[220px] md:w-[250px] lg:w-[280px] aspect-video rounded-xl overflow-hidden border border-dashed border-slate-300 bg-slate-50 shadow-sm relative">
+        <div id="heroAdContainer" class="flex items-center justify-center shrink-0 w-[36%] sm:w-[220px] md:w-[250px] lg:w-[280px] aspect-video rounded-xl overflow-hidden border border-dashed border-slate-300 bg-slate-50 shadow-sm relative">
           <span class="text-[10px] sm:text-xs text-slate-400 font-medium">AD</span>
         </div>
       </div>
 
       <!-- Courses Showcase List -->
-      <div id="coursesListSection" class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900">সকল কোর্স (Courses)</h2>
-          <span id="courseCountBadge" class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-full">০টি ক্যাটাগরি</span>
+      <div id="coursesListSection" class="space-y-3 sm:space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="fluid-sec-title font-bold text-slate-900 whitespace-nowrap">সকল কোর্স (Courses)</h2>
+          <span id="courseCountBadge" class="text-[10px] sm:text-xs font-medium text-slate-500 bg-white border border-slate-200 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full whitespace-nowrap">০টি ক্যাটাগরি</span>
         </div>
-        <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="coursesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
       </div>
 
       <!-- YouTube Channels View (When a course is clicked) -->
       <div id="channelsSection" class="hidden space-y-4">
-        <button onclick="backToCourses()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
+        <button onclick="backToCourses()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
           ← সকল কোর্সে ফিরে যান
         </button>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
           <div>
-            <h2 id="selectedCourseTitle" class="text-xl font-bold text-slate-900"></h2>
+            <h2 id="selectedCourseTitle" class="text-lg sm:text-xl font-bold text-slate-900"></h2>
             <p id="selectedCourseDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
           </div>
-          <span id="channelCountBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full self-start sm:self-center"></span>
+          <span id="channelCountBadge" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full self-start sm:self-center whitespace-nowrap"></span>
         </div>
-        <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
       </div>
 
       <!-- Theater Mode / Videos View (When a channel is clicked) -->
       <div id="videosSection" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button onclick="backToChannels()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
+          <button onclick="backToChannels()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
             ← চ্যানেল তালিকায় ফিরে যান
           </button>
           <div id="channelRatingHeader" class="flex items-center gap-2 bg-white border border-slate-200 px-3 py-1.5 rounded-full text-xs"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
           <!-- Theater Player (16:9 YouTube Video or Playlist Embed) -->
-          <div class="lg:col-span-2 space-y-4">
+          <div class="lg:col-span-2 space-y-3 sm:space-y-4">
             <div class="bg-black rounded-2xl overflow-hidden aspect-video shadow-md border border-slate-800">
               <iframe id="theaterIframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2">
-              <h3 id="playingVideoTitle" class="text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
-              <p id="playingVideoNote" class="text-sm text-slate-600"></p>
+              <h3 id="playingVideoTitle" class="text-base sm:text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
+              <p id="playingVideoNote" class="text-xs sm:text-sm text-slate-600"></p>
             </div>
           </div>
 
@@ -155,11 +162,11 @@
       </div>
 
       <!-- Creator Transparency Message Box (with Heart Icon ❤️) -->
-      <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
-        <div class="text-2xl leading-none shrink-0">❤️</div>
-        <div class="space-y-1">
-          <h3 class="font-bold text-emerald-900 text-sm sm:text-base">ক্রিয়েটরদের প্রতি আমাদের শ্রদ্ধা ও স্বচ্ছতা বার্তা</h3>
-          <p class="text-xs sm:text-sm text-emerald-800/90 leading-relaxed">
+      <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-5 flex items-start gap-2.5 sm:gap-3">
+        <div class="text-xl sm:text-2xl leading-none shrink-0">❤️</div>
+        <div class="space-y-0.5 sm:space-y-1">
+          <h3 class="font-bold text-emerald-900 text-xs sm:text-base">ক্রিয়েটরদের প্রতি আমাদের শ্রদ্ধা ও স্বচ্ছতা বার্তা</h3>
+          <p class="text-[11px] sm:text-sm text-emerald-800/90 leading-relaxed">
             এই প্ল্যাটফর্মে যুক্ত প্রতিটি ক্লাস ও ভিডিও সরাসরি মূল YouTube চ্যানেলের অফিসিয়াল এমবেড প্লেয়ারের মাধ্যমে দেখানো হয়। আমরা কোনো ভিডিও ডাউনলোড বা পুনরায় আপলোড করি না—সব ভিউ, সাবস্ক্রাইবার ও কৃতিত্ব সরাসরি মূল ক্রিয়েটরের কাছেই পৌঁছায়।
           </p>
         </div>
@@ -169,7 +176,7 @@
   </main>
 
   <!-- Footer (Secret Trigger: 5 rapid clicks open Admin Panel) -->
-  <footer id="siteFooter" class="bg-white border-t border-slate-200 mt-10 py-5 text-center text-xs text-slate-500 select-none cursor-default">
+  <footer id="siteFooter" class="bg-white border-t border-slate-200 mt-10 py-4 sm:py-5 text-center text-[11px] sm:text-xs text-slate-500 select-none cursor-default">
     © <span id="yearSpan"></span> LearnHub BD by BHMverse • সর্বস্বত্ব সংরক্ষিত
   </footer>
 
@@ -428,11 +435,11 @@
     function renderBrandLogo() {
       const box = document.getElementById("brandLogoContainer");
       if (dbState.brandLogo) {
-        box.className = "w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm overflow-hidden shrink-0";
+        box.className = "w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm overflow-hidden shrink-0";
         box.innerHTML = `<img src="${dbState.brandLogo}" alt="LearnHub BD" class="w-full h-full object-contain p-0.5" />`;
       } else {
-        box.className = "w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm overflow-hidden shrink-0 transition group-hover:bg-emerald-700";
-        box.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`;
+        box.className = "w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm overflow-hidden shrink-0 transition group-hover:bg-emerald-700";
+        box.innerHTML = `<svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>`;
       }
     }
 
@@ -477,22 +484,22 @@
         const chCount = dbState.channels.filter((ch) => ch.courseId === c.id).length;
         const vidCount = dbState.videos.filter((v) => dbState.channels.some((ch) => ch.id === v.channelId && ch.courseId === c.id)).length;
         const logoHtml = c.logo
-          ? `<img src="${c.logo}" alt="${c.title}" class="w-11 h-11 rounded-xl object-contain p-0.5 border border-slate-200 bg-white" />`
-          : `<div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-2xl">${c.icon || "📘"}</div>`;
+          ? `<img src="${c.logo}" alt="${c.title}" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-contain p-0.5 border border-slate-200 bg-white" />`
+          : `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl sm:text-2xl">${c.icon || "📘"}</div>`;
         return `
-          <button onclick="openCourse('${c.id}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition p-5 flex flex-col gap-3 group">
+          <button onclick="openCourse('${c.id}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition p-4 sm:p-5 flex flex-col gap-2.5 sm:gap-3 group">
             <div class="flex items-start justify-between">
               ${logoHtml}
-              <span class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-emerald-50 text-slate-400 group-hover:text-emerald-600 flex items-center justify-center transition">→</span>
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-50 group-hover:bg-emerald-50 text-slate-400 group-hover:text-emerald-600 flex items-center justify-center transition text-sm">→</span>
             </div>
             <div>
-              <h3 class="font-bold text-slate-900 text-base group-hover:text-emerald-700 transition">${c.title}</h3>
-              <div class="text-[11px] font-semibold text-slate-400 tracking-wide">${c.en || ""}</div>
-              <p class="text-xs text-slate-600 mt-1.5 line-clamp-2">${c.desc || ""}</p>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base group-hover:text-emerald-700 transition">${c.title}</h3>
+              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-400 tracking-wide">${c.en || ""}</div>
+              <p class="text-[11px] sm:text-xs text-slate-600 mt-1 sm:mt-1.5 line-clamp-2">${c.desc || ""}</p>
             </div>
             <div class="flex items-center gap-2 mt-auto pt-1">
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${toBn(chCount)}টি চ্যানেল</span>
-              <span class="text-[11px] font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${toBn(vidCount)}টি ক্লাস</span>
+              <span class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">${toBn(chCount)}টি চ্যানেল</span>
+              <span class="text-[10px] sm:text-[11px] font-medium text-slate-600 bg-slate-100 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">${toBn(vidCount)}টি ক্লাস</span>
             </div>
           </button>
         `;
@@ -523,12 +530,12 @@
         const r = dbState.ratings[ch.id] || { sum: 0, count: 0 };
         const avg = r.count ? (r.sum / r.count).toFixed(1) : "নতুন";
         return `
-          <button onclick="openChannel('${ch.id}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition p-5 space-y-2">
+          <button onclick="openChannel('${ch.id}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition p-4 sm:p-5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900 truncate">${ch.name}</span>
+              <span class="font-bold text-slate-900 text-sm sm:text-base truncate">${ch.name}</span>
               <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full shrink-0">★ ${avg}</span>
             </div>
-            <p class="text-xs text-slate-600 line-clamp-2">${ch.desc || ""}</p>
+            <p class="text-[11px] sm:text-xs text-slate-600 line-clamp-2">${ch.desc || ""}</p>
             <div class="text-[11px] font-semibold text-emerald-700 pt-1">${toBn(vCount)}টি ক্লাস / প্লেলিস্ট →</div>
           </button>
         `;
