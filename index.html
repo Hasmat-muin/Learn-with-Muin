@@ -230,9 +230,9 @@
           <div id="heroAdStatus" class="text-xs text-slate-500"></div>
         </div>
 
-        <!-- Section 3: Add New Course (Direct Cloudinary Upload ONLY) -->
+        <!-- Section 3: Add / Edit / Delete Course -->
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
-          <div class="font-bold text-slate-900">৩. নতুন কোর্স যোগ করুন</div>
+          <div class="font-bold text-slate-900" id="courseFormTitle">৩. নতুন কোর্স যোগ করুন</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="newCourseTitle" placeholder="কোর্সের বাংলা নাম" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
             <input id="newCourseEn" placeholder="English Subtitle" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
@@ -245,7 +245,16 @@
             </label>
             <span id="newCourseLogoStatus" class="text-xs text-slate-500">ইমোজি/ডিফল্ট ব্যবহার হবে</span>
           </div>
-          <button onclick="addCourse()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">+ কোর্স যোগ করুন</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="courseSubmitBtn" onclick="addCourse()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">+ কোর্স যোগ করুন</button>
+            <button id="courseCancelEditBtn" onclick="cancelEditCourse()" class="hidden px-3 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold transition">বাতিল</button>
+          </div>
+
+          <!-- Existing Courses List (Edit / Delete) -->
+          <div class="pt-3 mt-1 border-t border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-slate-700">বিদ্যমান কোর্স তালিকা (এডিট / ডিলিট):</div>
+            <div id="adminCoursesList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
         <!-- Section 4: Add YouTube Channel (with Channel Logo/Photo Upload) -->
@@ -313,6 +322,7 @@
     let selectedChannelId = null;
     let pendingNewCourseLogo = "";
     let pendingNewChannelLogo = "";
+    let editingCourseId = null;
     let heroAdTimer = null;
 
     function loadLocalState() {
@@ -322,7 +332,7 @@
           return {
             brandLogo: saved.brandLogo || "",
             heroAd: saved.heroAd || { url: "", type: "", link: "" },
-            courses: Array.isArray(saved.courses) && saved.courses.length ? saved.courses : DEFAULT_COURSES,
+            courses: Array.isArray(saved.courses) ? saved.courses : DEFAULT_COURSES,
             channels: Array.isArray(saved.channels) ? saved.channels : DEFAULT_CHANNELS,
             videos: Array.isArray(saved.videos) ? saved.videos : DEFAULT_VIDEOS,
             ratings: saved.ratings || {}
@@ -402,7 +412,7 @@
               dbState = {
                 brandLogo: lhData.brandLogo || "",
                 heroAd: lhData.heroAd || { url: "", type: "", link: "" },
-                courses: Array.isArray(lhData.courses) && lhData.courses.length ? lhData.courses : DEFAULT_COURSES,
+                courses: Array.isArray(lhData.courses) ? lhData.courses : DEFAULT_COURSES,
                 channels: Array.isArray(lhData.channels) ? lhData.channels : DEFAULT_CHANNELS,
                 videos: Array.isArray(lhData.videos) ? lhData.videos : DEFAULT_VIDEOS,
                 ratings: lhData.ratings || {}
@@ -418,6 +428,7 @@
       renderHeroAd();
       renderCourses();
       populateAdminSelects();
+      renderAdminCoursesList();
     }
 
     async function saveToFirebase() {
@@ -458,7 +469,6 @@
 
       clearTimeout(heroAdTimer);
 
-      // যদি কোনো অ্যাড আপলোড করা না থাকে, তবে একদম ফাঁকা ও পরিষ্কার থাকবে
       if (!ad.url) {
         container.classList.add("hidden");
         container.innerHTML = "";
@@ -468,7 +478,6 @@
       const hideAd = () => {
         container.classList.add("hidden");
         container.innerHTML = "";
-        // ২.৫ মিনিট (১৫০,০০০ মিলিসেকেন্ড) পর আবার দেখাবে
         heroAdTimer = setTimeout(showAd, 150000);
       };
 
@@ -488,18 +497,15 @@
         if (ad.type === "video") {
           const vid = document.getElementById("heroAdVideoEl");
           if (vid) {
-            vid.onended = hideAd; // ভিডিও শেষ হলেই লুকিয়ে যাবে
+            vid.onended = hideAd;
             vid.onerror = hideAd;
           }
-          // কোনো কারণে ভিডিও লোড না হলে সর্বোচ্চ ৩০ সেকেন্ড পর লুকিয়ে যাবে
           heroAdTimer = setTimeout(hideAd, 30000);
         } else {
-          // ছবি বা GIF হলে ১৫ সেকেন্ড দেখিয়ে লুকিয়ে যাবে
           heroAdTimer = setTimeout(hideAd, 15000);
         }
       };
 
-      // শুরুতে একদম পরিষ্কার থাকবে, ২.৫ মিনিট পর প্রথমবার অ্যাড দেখাবে
       hideAd();
     }
 
@@ -683,6 +689,7 @@
         document.getElementById("adminPinGate").classList.add("hidden");
         document.getElementById("adminContent").classList.remove("hidden");
         populateAdminSelects();
+        renderAdminCoursesList();
       } else {
         document.getElementById("adminPinError").classList.remove("hidden");
       }
@@ -694,6 +701,75 @@
     function populateAdminSelects() {
       document.getElementById("channelCourseSelect").innerHTML = dbState.courses.map((c) => `<option value="${c.id}">${c.title}</option>`).join("");
       document.getElementById("videoChannelSelect").innerHTML = dbState.channels.map((ch) => `<option value="${ch.id}">${ch.name}</option>`).join("");
+    }
+
+    // ================= ADMIN COURSE LIST (EDIT & DELETE) =================
+    function renderAdminCoursesList() {
+      const container = document.getElementById("adminCoursesList");
+      if (!container) return;
+      if (!dbState.courses.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">কোনো কোর্স নেই।</div>`;
+        return;
+      }
+      container.innerHTML = dbState.courses.map((c) => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${c.title}</div>
+            <div class="text-[10px] text-slate-500 truncate">${c.en || ""}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="startEditCourse('${c.id}')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded text-[11px] font-semibold transition">এডিট</button>
+            <button onclick="deleteCourse('${c.id}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-[11px] font-semibold transition">ডিলিট</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function startEditCourse(courseId) {
+      const c = dbState.courses.find((x) => x.id === courseId);
+      if (!c) return;
+      editingCourseId = courseId;
+      document.getElementById("newCourseTitle").value = c.title || "";
+      document.getElementById("newCourseEn").value = c.en || "";
+      document.getElementById("newCourseDesc").value = c.desc || "";
+      pendingNewCourseLogo = c.logo || "";
+      document.getElementById("newCourseLogoStatus").textContent = c.logo ? "বর্তমান লোগো রাখা হবে (চাইলে নতুন দিন)" : "ইমোজি/ডিফল্ট ব্যবহার হবে";
+      document.getElementById("courseFormTitle").textContent = "৩. কোর্স এডিট করুন";
+      document.getElementById("courseSubmitBtn").textContent = "✓ আপডেট করুন";
+      document.getElementById("courseCancelEditBtn").classList.remove("hidden");
+      document.getElementById("newCourseTitle").focus();
+    }
+
+    function cancelEditCourse() {
+      editingCourseId = null;
+      pendingNewCourseLogo = "";
+      document.getElementById("newCourseTitle").value = "";
+      document.getElementById("newCourseEn").value = "";
+      document.getElementById("newCourseDesc").value = "";
+      document.getElementById("newCourseLogoStatus").textContent = "ইমোজি/ডিফল্ট ব্যবহার হবে";
+      document.getElementById("courseFormTitle").textContent = "৩. নতুন কোর্স যোগ করুন";
+      document.getElementById("courseSubmitBtn").textContent = "+ কোর্স যোগ করুন";
+      document.getElementById("courseCancelEditBtn").classList.add("hidden");
+    }
+
+    async function deleteCourse(courseId) {
+      const c = dbState.courses.find((x) => x.id === courseId);
+      if (!c) return;
+      if (!confirm(`"${c.title}" কোর্সটি কি মুছে ফেলতে চান? এর ভেতরের চ্যানেল ও ভিডিওগুলোও মুছে যাবে।`)) return;
+
+      const removedChannelIds = dbState.channels.filter((ch) => ch.courseId === courseId).map((ch) => ch.id);
+      dbState.courses = dbState.courses.filter((x) => x.id !== courseId);
+      dbState.channels = dbState.channels.filter((ch) => ch.courseId !== courseId);
+      dbState.videos = dbState.videos.filter((v) => !removedChannelIds.includes(v.channelId));
+
+      if (editingCourseId === courseId) cancelEditCourse();
+      if (selectedCourseId === courseId) goHome();
+
+      renderCourses();
+      populateAdminSelects();
+      renderAdminCoursesList();
+      await saveToFirebase();
+      showToast("কোর্সটি ডিলিট হয়েছে 🗑️");
     }
 
     async function uploadBrandLogo(e) {
@@ -779,6 +855,27 @@
     async function addCourse() {
       const title = document.getElementById("newCourseTitle").value.trim();
       if (!title) return showToast("কোর্সের নাম লিখুন!");
+
+      if (editingCourseId) {
+        const idx = dbState.courses.findIndex((x) => x.id === editingCourseId);
+        if (idx !== -1) {
+          dbState.courses[idx] = {
+            ...dbState.courses[idx],
+            title,
+            en: document.getElementById("newCourseEn").value.trim(),
+            desc: document.getElementById("newCourseDesc").value.trim(),
+            logo: pendingNewCourseLogo
+          };
+        }
+        cancelEditCourse();
+        renderCourses();
+        populateAdminSelects();
+        renderAdminCoursesList();
+        await saveToFirebase();
+        showToast("কোর্স আপডেট হয়েছে ✅");
+        return;
+      }
+
       dbState.courses.push({
         id: "c_" + Date.now(),
         title,
@@ -794,6 +891,7 @@
       document.getElementById("newCourseLogoStatus").textContent = "ইমোজি/ডিফল্ট ব্যবহার হবে";
       renderCourses();
       populateAdminSelects();
+      renderAdminCoursesList();
       await saveToFirebase();
       showToast("নতুন কোর্স যোগ হয়েছে ✅");
     }
