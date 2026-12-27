@@ -128,9 +128,22 @@
             <div class="bg-black rounded-2xl overflow-hidden aspect-video shadow-md border border-slate-800">
               <iframe id="theaterIframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2">
-              <h3 id="playingVideoTitle" class="text-base sm:text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
-              <p id="playingVideoNote" class="text-xs sm:text-sm text-slate-600"></p>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0 flex-1">
+                  <h3 id="playingVideoTitle" class="text-base sm:text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
+                  <p id="playingVideoNote" class="text-xs sm:text-sm text-slate-600"></p>
+                </div>
+                <!-- Mark as Completed Button -->
+                <button
+                  id="markCompleteBtn"
+                  onclick="toggleVideoComplete()"
+                  class="hidden shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition"
+                >
+                  <span id="markCompleteIcon">○</span>
+                  <span id="markCompleteText">দেখা শেষ</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -284,18 +297,37 @@
           </div>
         </div>
 
-        <!-- Section 5: Add / Delete Video or Full YouTube Playlist -->
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
-          <div class="font-bold text-slate-900">৫. ভিডিও অথবা পুরো YouTube প্লেলিস্ট যোগ করুন</div>
-          <select id="videoChannelSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"></select>
-          <input id="newVideoTitle" placeholder="ক্লাস বা প্লেলিস্টের শিরোনাম" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
-          <input id="newVideoUrl" placeholder="YouTube ভিডিও লিংক অথবা প্লেলিস্ট শেয়ার লিংক (?list=PL...)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
-          <input id="newVideoNote" placeholder="ছোট নোট (ঐচ্ছিক)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
-          <button onclick="addVideo()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">+ ভিডিও / প্লেলিস্ট যোগ করুন</button>
+        <!-- Section 5: Structured Class / Video Manager (Filter by Course -> Channel, Add, Reorder, Delete) -->
+        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-3">
+          <div class="font-bold text-slate-900">৫. ক্লাস ও প্লেলিস্ট ম্যানেজমেন্ট (অ্যাড / ক্রম পরিবর্তন / ডিলিট)</div>
 
-          <div class="pt-3 mt-1 border-t border-slate-200 space-y-2">
-            <div class="text-xs font-bold text-slate-700">বিদ্যমান ক্লাস / প্লেলিস্ট তালিকা (ডুপ্লিকেট ডিলিট করুন):</div>
-            <div id="adminVideosList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-600">১ম ধাপ: কোর্স নির্বাচন করুন</label>
+              <select id="adminVideoFilterCourse" onchange="onAdminVideoCourseChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"></select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-600">২য় ধাপ: চ্যানেল নির্বাচন করুন</label>
+              <select id="adminVideoFilterChannel" onchange="renderAdminVideosList()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"></select>
+            </div>
+          </div>
+
+          <!-- Add new video directly inside the selected channel -->
+          <div class="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-emerald-800">নির্বাচিত চ্যানেলে নতুন ক্লাস যোগ করুন:</div>
+            <input id="newVideoTitle" placeholder="ক্লাস বা প্লেলিস্টের শিরোনাম" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" />
+            <input id="newVideoUrl" placeholder="YouTube ভিডিও লিংক অথবা প্লেলিস্ট শেয়ার লিংক (?list=PL...)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" />
+            <input id="newVideoNote" placeholder="ছোট নোট (ঐচ্ছিক)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" />
+            <button onclick="addVideo()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">+ এই চ্যানেলে ক্লাস যোগ করুন</button>
+          </div>
+
+          <!-- Ordered List of Videos for the Selected Channel -->
+          <div class="pt-2 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">ক্লাস তালিকা (↑ ↓ দিয়ে ক্রম পরিবর্তন করুন):</span>
+              <span id="adminFilteredVideoCount" class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">০টি ক্লাস</span>
+            </div>
+            <div id="adminVideosList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -333,9 +365,12 @@
 
     // ================= STATE =================
     const STORAGE_KEY = "learnhub_bd_state_v1";
+    const COMPLETED_KEY = "muin_spark_completed_videos_v1";
     let dbState = loadLocalState();
+    let completedVideos = loadCompletedVideos();
     let selectedCourseId = null;
     let selectedChannelId = null;
+    let playingVideoId = null;
     let pendingNewCourseLogo = "";
     let pendingNewChannelLogo = "";
     let editingCourseId = null;
@@ -367,6 +402,19 @@
 
     function saveLocalState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState)); } catch (e) {}
+    }
+
+    function loadCompletedVideos() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(COMPLETED_KEY));
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCompletedVideos() {
+      try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedVideos)); } catch (e) {}
     }
 
     // ================= HELPERS =================
@@ -621,30 +669,84 @@
       document.getElementById("heroBoxSection").classList.add("hidden");
       document.getElementById("channelsSection").classList.add("hidden");
       document.getElementById("videosSection").classList.remove("hidden");
+      renderVideosList(channelId);
       const list = dbState.videos.filter((v) => v.channelId === channelId);
-      const container = document.getElementById("videosList");
       if (!list.length) {
-        container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">কোনো ভিডিও যুক্ত করা হয়নি।</div>`;
+        playingVideoId = null;
         document.getElementById("theaterIframe").src = "";
         document.getElementById("playingVideoTitle").textContent = "কোনো ভিডিও নেই";
         document.getElementById("playingVideoNote").textContent = "";
+        document.getElementById("markCompleteBtn").classList.add("hidden");
       } else {
-        container.innerHTML = list.map((v, i) => `
-          <button onclick="playVideo('${v.id}')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition text-xs font-semibold text-slate-800">
-            ${toBn(i + 1)}. ${v.title}
-          </button>
-        `).join("");
         playVideo(list[0].id);
       }
       renderRatingUI(channelId);
     }
 
+    function renderVideosList(channelId) {
+      const list = dbState.videos.filter((v) => v.channelId === channelId);
+      const container = document.getElementById("videosList");
+      if (!list.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">কোনো ভিডিও যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+      container.innerHTML = list.map((v, i) => {
+        const isDone = completedVideos.includes(v.id);
+        const isActive = playingVideoId === v.id;
+        return `
+          <button onclick="playVideo('${v.id}')" class="w-full text-left p-2.5 rounded-xl border transition text-xs font-semibold flex items-center justify-between gap-2 ${isActive ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300'}">
+            <span class="truncate">${toBn(i + 1)}. ${v.title}</span>
+            ${isDone ? '<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]" title="দেখা শেষ">✓</span>' : ''}
+          </button>
+        `;
+      }).join("");
+    }
+
     function playVideo(vidId) {
       const v = dbState.videos.find((x) => x.id === vidId);
       if (!v) return;
+      playingVideoId = vidId;
       document.getElementById("theaterIframe").src = toEmbedUrl(v.url);
       document.getElementById("playingVideoTitle").textContent = v.title;
       document.getElementById("playingVideoNote").textContent = v.note || "";
+      updateMarkCompleteButton();
+      if (selectedChannelId) renderVideosList(selectedChannelId);
+    }
+
+    function updateMarkCompleteButton() {
+      const btn = document.getElementById("markCompleteBtn");
+      const icon = document.getElementById("markCompleteIcon");
+      const text = document.getElementById("markCompleteText");
+      if (!playingVideoId) {
+        btn.classList.add("hidden");
+        return;
+      }
+      btn.classList.remove("hidden");
+      const isDone = completedVideos.includes(playingVideoId);
+      if (isDone) {
+        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700";
+        icon.textContent = "✓";
+        text.textContent = "দেখা শেষ";
+      } else {
+        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700";
+        icon.textContent = "○";
+        text.textContent = "দেখা শেষ";
+      }
+    }
+
+    function toggleVideoComplete() {
+      if (!playingVideoId) return;
+      const idx = completedVideos.indexOf(playingVideoId);
+      if (idx === -1) {
+        completedVideos.push(playingVideoId);
+        showToast("ক্লাসটি দেখা শেষ হিসেবে চিহ্নিত হয়েছে ✓");
+      } else {
+        completedVideos.splice(idx, 1);
+        showToast("দেখা শেষ চিহ্ন সরানো হয়েছে");
+      }
+      saveCompletedVideos();
+      updateMarkCompleteButton();
+      if (selectedChannelId) renderVideosList(selectedChannelId);
     }
 
     function renderRatingUI(channelId) {
@@ -727,11 +829,36 @@
     });
 
     function populateAdminSelects() {
-      document.getElementById("channelCourseSelect").innerHTML = dbState.courses.map((c) => `<option value="${c.id}">${c.title}</option>`).join("");
-      document.getElementById("videoChannelSelect").innerHTML = dbState.channels.map((ch) => `<option value="${ch.id}">${ch.name}</option>`).join("");
+      const courseOpts = dbState.courses.map((c) => `<option value="${c.id}">${c.title}</option>`).join("");
+      document.getElementById("channelCourseSelect").innerHTML = courseOpts;
+
+      const filterCourseEl = document.getElementById("adminVideoFilterCourse");
+      const prevCourseVal = filterCourseEl.value;
+      filterCourseEl.innerHTML = courseOpts || `<option value="">কোনো কোর্স নেই</option>`;
+      if (prevCourseVal && dbState.courses.some((c) => c.id === prevCourseVal)) {
+        filterCourseEl.value = prevCourseVal;
+      }
+      onAdminVideoCourseChange();
     }
 
-    // ================= ADMIN LISTS (EDIT & DELETE) =================
+    function onAdminVideoCourseChange() {
+      const courseId = document.getElementById("adminVideoFilterCourse").value;
+      const filterChannelEl = document.getElementById("adminVideoFilterChannel");
+      const prevChVal = filterChannelEl.value;
+      const matchingChannels = dbState.channels.filter((ch) => ch.courseId === courseId);
+
+      if (!matchingChannels.length) {
+        filterChannelEl.innerHTML = `<option value="">এই কোর্সে চ্যানেল নেই</option>`;
+      } else {
+        filterChannelEl.innerHTML = matchingChannels.map((ch) => `<option value="${ch.id}">${ch.name}</option>`).join("");
+        if (prevChVal && matchingChannels.some((ch) => ch.id === prevChVal)) {
+          filterChannelEl.value = prevChVal;
+        }
+      }
+      renderAdminVideosList();
+    }
+
+    // ================= ADMIN LISTS (EDIT, REORDER & DELETE) =================
     function renderAdminCoursesList() {
       const container = document.getElementById("adminCoursesList");
       if (!container) return;
@@ -776,23 +903,66 @@
 
     function renderAdminVideosList() {
       const container = document.getElementById("adminVideosList");
+      const countBadge = document.getElementById("adminFilteredVideoCount");
       if (!container) return;
-      if (!dbState.videos.length) {
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-2">কোনো ক্লাস/ভিডিও নেই।</div>`;
+
+      const selectedChId = document.getElementById("adminVideoFilterChannel").value;
+      if (!selectedChId) {
+        if (countBadge) countBadge.textContent = "০টি ক্লাস";
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-3 bg-white rounded-lg border border-slate-200">উপর থেকে কোর্স ও চ্যানেল নির্বাচন করুন।</div>`;
         return;
       }
-      container.innerHTML = dbState.videos.map((v) => {
-        const ch = dbState.channels.find((x) => x.id === v.channelId);
-        return `
-          <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2">
+
+      const list = dbState.videos.filter((v) => v.channelId === selectedChId);
+      if (countBadge) countBadge.textContent = `${toBn(list.length)}টি ক্লাস`;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-3 bg-white rounded-lg border border-slate-200">এই চ্যানেলে এখনো কোনো ক্লাস নেই।</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((v, i) => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-[11px] font-bold shrink-0">${toBn(i + 1)}</span>
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900 truncate">${v.title}</div>
-              <div class="text-[10px] text-slate-500 truncate">${ch ? ch.name : "অজানা চ্যানেল"}</div>
+              ${v.note ? `<div class="text-[10px] text-slate-500 truncate">${v.note}</div>` : ''}
             </div>
-            <button onclick="deleteVideo('${v.id}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-[11px] font-semibold shrink-0 transition">ডিলিট</button>
           </div>
-        `;
-      }).join("");
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveVideo('${v.id}', -1)" ${i === 0 ? 'disabled' : ''} title="উপরে নিন" class="w-7 h-7 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none text-slate-700 text-xs font-bold transition">↑</button>
+            <button onclick="moveVideo('${v.id}', 1)" ${i === list.length - 1 ? 'disabled' : ''} title="নিচে নিন" class="w-7 h-7 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none text-slate-700 text-xs font-bold transition">↓</button>
+            <button onclick="deleteVideo('${v.id}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded text-[11px] font-semibold transition">ডিলিট</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function moveVideo(videoId, direction) {
+      const selectedChId = document.getElementById("adminVideoFilterChannel").value;
+      if (!selectedChId) return;
+
+      const chVideos = dbState.videos.filter((v) => v.channelId === selectedChId);
+      const idx = chVideos.findIndex((v) => v.id === videoId);
+      const newIdx = idx + direction;
+      if (idx === -1 || newIdx < 0 || newIdx >= chVideos.length) return;
+
+      // Swap order inside this channel's array
+      const temp = chVideos[idx];
+      chVideos[idx] = chVideos[newIdx];
+      chVideos[newIdx] = temp;
+
+      // Rebuild global videos array preserving other channels' order
+      const otherVideos = dbState.videos.filter((v) => v.channelId !== selectedChId);
+      dbState.videos = [...otherVideos, ...chVideos];
+
+      renderAdminVideosList();
+      if (!document.getElementById("videosSection").classList.contains("hidden") && selectedChannelId === selectedChId) {
+        renderVideosList(selectedChannelId);
+      }
+      await saveToFirebase();
+      showToast("ক্লাসের ক্রম পরিবর্তন হয়েছে ✓");
     }
 
     function startEditCourse(courseId) {
@@ -839,7 +1009,6 @@
       populateAdminSelects();
       renderAdminCoursesList();
       renderAdminChannelsList();
-      renderAdminVideosList();
       await saveToFirebase();
       showToast("কোর্সটি ডিলিট হয়েছে 🗑️");
     }
@@ -855,7 +1024,6 @@
       renderCourses();
       populateAdminSelects();
       renderAdminChannelsList();
-      renderAdminVideosList();
       if (!document.getElementById("channelsSection").classList.contains("hidden") && selectedCourseId) {
         openCourse(selectedCourseId);
       }
@@ -1027,10 +1195,11 @@
     }
 
     async function addVideo() {
-      const channelId = document.getElementById("videoChannelSelect").value;
+      const channelId = document.getElementById("adminVideoFilterChannel").value;
       const title = document.getElementById("newVideoTitle").value.trim();
       const url = document.getElementById("newVideoUrl").value.trim();
-      if (!channelId || !title || !url) return showToast("সঠিক শিরোনাম ও YouTube লিংক দিন!");
+      if (!channelId) return showToast("প্রথমে কোর্স ও চ্যানেল নির্বাচন করুন!");
+      if (!title || !url) return showToast("সঠিক শিরোনাম ও YouTube লিংক দিন!");
       dbState.videos.push({
         id: "v_" + Date.now(),
         channelId,
@@ -1043,8 +1212,11 @@
       document.getElementById("newVideoNote").value = "";
       renderCourses();
       renderAdminVideosList();
+      if (!document.getElementById("videosSection").classList.contains("hidden") && selectedChannelId === channelId) {
+        renderVideosList(selectedChannelId);
+      }
       await saveToFirebase();
-      showToast("ভিডিও / প্লেলিস্ট যোগ হয়েছে ✅");
+      showToast("নতুন ক্লাস যোগ হয়েছে ✅");
     }
 
     // Boot
