@@ -400,28 +400,32 @@
       return { url: data.secure_url, type: isVideo ? "video" : "image" };
     }
 
-    // ================= FIREBASE SYNC =================
+    // ================= FIREBASE SYNC (Cache-Free & Fixed) =================
     async function loadFromFirebase() {
       const base = FIREBASE_DB_URL.trim().replace(/\/+$/, "");
       if (base) {
         try {
-          const lhRes = await fetch(`${base}/learnhub.json`);
+          // ?t=Date.now() যোগ করার ফলে ফোনের ব্রাউজার আর পুরোনো ক্যাশ দেখাবে না
+          const lhRes = await fetch(`${base}/learnhub.json?t=${Date.now()}`, {
+            cache: "no-store"
+          });
           if (lhRes.ok) {
             const lhData = await lhRes.json();
             if (lhData && typeof lhData === "object") {
               dbState = {
                 brandLogo: lhData.brandLogo || "",
                 heroAd: lhData.heroAd || { url: "", type: "", link: "" },
-                courses: Array.isArray(lhData.courses) ? lhData.courses : DEFAULT_COURSES,
-                channels: Array.isArray(lhData.channels) ? lhData.channels : DEFAULT_CHANNELS,
-                videos: Array.isArray(lhData.videos) ? lhData.videos : DEFAULT_VIDEOS,
+                // সব ডিলিট করলে খালি [] দেখাবে, পুরোনো DEFAULT দেখাবে না
+                courses: Array.isArray(lhData.courses) ? lhData.courses : [],
+                channels: Array.isArray(lhData.channels) ? lhData.channels : [],
+                videos: Array.isArray(lhData.videos) ? lhData.videos : [],
                 ratings: lhData.ratings || {}
               };
               saveLocalState();
             }
           }
         } catch (e) {
-          console.warn("Firebase unavailable, using local default data:", e);
+          console.warn("Firebase unavailable, using local data:", e);
         }
       }
       renderBrandLogo();
@@ -445,7 +449,7 @@
           alert("Firebase-এ সেভ হয়নি! Error: " + res.status);
         }
       } catch (e) {
-        console.warn("Firebase save skipped:", e);
+        alert("ইন্টারনেট বা Firebase কানেকশন এরর!");
       }
     }
 
