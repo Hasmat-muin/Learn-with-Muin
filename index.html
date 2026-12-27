@@ -180,7 +180,7 @@
           <button onclick="exitQuiz()" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← বের হন</button>
           <span id="quizProgressBadge" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full"></span>
         </div>
-        <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+        <div id="quizQuestionText" class="text-base sm:text-lg font-bold text-slate-900"></div>
         <div id="quizOptionsContainer" class="space-y-2.5"></div>
         <div class="flex justify-end">
           <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
@@ -676,16 +676,39 @@
 
     function normalizeQuizzes() {
       const out = {};
+      if (!quizzes || typeof quizzes !== "object") return out;
+
       Object.keys(quizzes).forEach((k) => {
-        if (Array.isArray(quizzes[k])) {
-          out[k] = quizzes[k];
-        } else if (quizzes[k] && Array.isArray(quizzes[k].questions)) {
-          const cat = quizzes[k].category || quizzes[k].title || k;
-          out[cat] = quizzes[k].questions.map((q) => ({
-            q: q.q || q.question || "",
-            options: q.o || q.options || [],
-            ans: typeof q.a === "number" ? q.a : (typeof q.ans === "number" ? q.ans : 0)
-          }));
+        if (k === "_categories") return;
+
+        const item = quizzes[k];
+        if (!item) return;
+
+        if (Array.isArray(item)) {
+          if (!out[k]) out[k] = [];
+          item.forEach((q) => {
+            out[k].push({
+              q: q.q || q.question || "",
+              options: q.o || q.options || [],
+              ans: typeof q.a === "number" ? q.a : (typeof q.ans === "number" ? q.ans : 0),
+              image: q.image || ""
+            });
+          });
+        } else if (typeof item === "object" && item.questions) {
+          const qsArr = Array.isArray(item.questions) ? item.questions : Object.values(item.questions);
+          const topicName = item.title ? `${item.category ? item.category + " — " : ""}${item.title}` : (item.category || k);
+
+          if (!out[topicName]) out[topicName] = [];
+          qsArr.forEach((q) => {
+            if (!q) return;
+            const opts = Array.isArray(q.o) ? q.o : (Array.isArray(q.options) ? q.options : Object.values(q.o || {}));
+            out[topicName].push({
+              q: q.q || q.question || "",
+              options: opts,
+              ans: typeof q.a === "number" ? q.a : (typeof q.ans === "number" ? q.ans : (parseInt(q.a, 10) || 0)),
+              image: (typeof q.image === "string" && q.image.startsWith("data:image/")) ? q.image : ""
+            });
+          });
         }
       });
       return out;
@@ -695,6 +718,10 @@
       const normalized = normalizeQuizzes();
       const el = document.getElementById("mcqCategoryScreen");
       const cats = Object.keys(normalized);
+      if (!cats.length) {
+        el.innerHTML = `<div class="col-span-full text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">কোনো MCQ কুইজ পাওয়া যায়নি।</div>`;
+        return;
+      }
       el.innerHTML = cats.map((cat) => {
         const list = normalized[cat] || [];
         return `
@@ -720,7 +747,8 @@
     function showQuestion() {
       const q = activeQuestions[qIndex];
       document.getElementById("quizProgressBadge").textContent = `প্রশ্ন ${toBn(qIndex + 1)} / ${toBn(activeQuestions.length)}`;
-      document.getElementById("quizQuestionText").textContent = q.q || q.question || "";
+      const imgHtml = q.image ? `<img src="${q.image}" alt="প্রশ্নের চিত্র" class="max-h-60 rounded-xl border border-slate-200 my-3 object-contain bg-white" />` : "";
+      document.getElementById("quizQuestionText").innerHTML = `${q.q || q.question || ""}${imgHtml}`;
       document.getElementById("nextQuestionBtn").classList.add("hidden");
       const opts = q.options || [];
       document.getElementById("quizOptionsContainer").innerHTML = opts.map((opt, idx) => `
