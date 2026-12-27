@@ -101,10 +101,15 @@
 
       <!-- YouTube Channels View -->
       <div id="channelsSection" class="hidden space-y-4">
-        <button onclick="backToCourses()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition">
-          ← সকল কোর্সে ফিরে যান
+        <!-- Modern Back Button -->
+        <button onclick="backToCourses()" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-sm text-xs sm:text-sm font-semibold transition">
+          <span class="w-5 h-5 rounded-full bg-slate-100 group-hover:bg-emerald-100 flex items-center justify-center transition-transform group-hover:-translate-x-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </span>
+          <span>সকল কোর্সে ফিরে যান</span>
         </button>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
           <div>
             <h2 id="selectedCourseTitle" class="text-lg sm:text-xl font-bold text-slate-900"></h2>
             <p id="selectedCourseDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
@@ -114,22 +119,31 @@
         <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
       </div>
 
-      <!-- Theater Mode / Videos View (Updated Layout per Sketch) -->
+      <!-- Theater Mode / Videos View -->
       <div id="videosSection" class="hidden space-y-4">
 
-        <!-- Top Bar: Channel Logo + Name (Left) | Rating Box with Colorless->Golden Stars (Right) -->
+        <!-- Modern Back Button Above Channel Bar -->
+        <div>
+          <button onclick="backToChannels()" class="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-sm text-xs font-semibold transition">
+            <span class="w-5 h-5 rounded-full bg-slate-100 group-hover:bg-emerald-100 flex items-center justify-center transition-transform group-hover:-translate-x-0.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </span>
+            <span>চ্যানেল তালিকায় ফিরে যান</span>
+          </button>
+        </div>
+
+        <!-- Top Bar: Channel Logo + Name + Social Links (Left) | Rating Box (Right) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div id="activeChannelLogo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-rose-50 flex items-center justify-center shrink-0"></div>
-            <div class="min-w-0">
+            <div class="min-w-0 space-y-1">
               <h2 id="activeChannelName" class="font-bold text-slate-900 text-base sm:text-lg truncate leading-tight"></h2>
-              <button onclick="backToChannels()" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition mt-0.5">
-                ← চ্যানেল তালিকায় ফিরে যান
-              </button>
+              <!-- Social Links Container (YT, FB Page, FB Group) -->
+              <div id="activeChannelSocials" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
           </div>
 
-          <!-- Compact Rating Box (Stars start colorless, turn golden on select/hover) -->
+          <!-- Compact Rating Box -->
           <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 shrink-0">
             <div id="channelRatingHeader" class="flex items-center gap-1 text-xs text-slate-700 whitespace-nowrap"></div>
             <div class="flex items-center gap-0.5" id="starRatingButtons" onmouseleave="updateStarHoverUI(0)"></div>
@@ -149,7 +163,6 @@
                   <h3 id="playingVideoTitle" class="text-base sm:text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
                   <p id="playingVideoNote" class="text-xs sm:text-sm text-slate-600"></p>
                 </div>
-                <!-- Mark as Completed Button -->
                 <button
                   id="markCompleteBtn"
                   onclick="toggleVideoComplete()"
@@ -162,9 +175,26 @@
             </div>
           </div>
 
-          <!-- Right: Taller Classes List Box -->
+          <!-- Right: Taller Classes List Box with Prev / Next Buttons & Current Class Number -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
-            <h4 class="font-bold text-slate-900 text-sm mb-3 shrink-0">এই চ্যানেলের ক্লাস সমূহ</h4>
+            <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+              <h4 class="font-bold text-slate-900 text-sm whitespace-nowrap">এই চ্যানেলের ক্লাস সমূহ</h4>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  id="prevVideoBtn"
+                  onclick="navigateVideo(-1)"
+                  title="আগের ক্লাস"
+                  class="w-7 h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-sm font-bold text-slate-700 transition"
+                >←</button>
+                <button
+                  id="nextVideoBtn"
+                  onclick="navigateVideo(1)"
+                  title="পরের ক্লাস"
+                  class="w-7 h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-sm font-bold text-slate-700 transition"
+                >→</button>
+                <span id="currentClassNumberBadge" class="text-xs font-bold text-emerald-700 min-w-[26px] text-center">(০)</span>
+              </div>
+            </div>
             <div id="videosList" class="space-y-2 flex-1 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -284,12 +314,20 @@
           </div>
         </div>
 
-        <!-- Section 4: Add / Delete YouTube Channel -->
+        <!-- Section 4: Add / Delete YouTube Channel (with YT, FB Page & FB Group links) -->
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
           <div class="font-bold text-slate-900">৪. নতুন YouTube চ্যানেল যোগ করুন</div>
           <select id="channelCourseSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white"></select>
           <input id="newChannelName" placeholder="চ্যানেলের নাম" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
           <input id="newChannelDesc" placeholder="চ্যানেল সম্পর্কে সংক্ষিপ্ত তথ্য" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+
+          <!-- Optional Social Links -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newChannelYt" type="url" placeholder="YouTube চ্যানেল লিংক (ঐচ্ছিক)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+            <input id="newChannelFb" type="url" placeholder="Facebook পেজ লিংক (ঐচ্ছিক)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+            <input id="newChannelFbGroup" type="url" placeholder="FB গ্রুপ লিংক (ঐচ্ছিক)" class="px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white" />
+          </div>
+
           <div class="flex flex-wrap items-center gap-2">
             <label class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold cursor-pointer transition">
               🖼️ চ্যানেলের ছবি / লোগো আপলোড (Cloudinary)
@@ -305,7 +343,7 @@
           </div>
         </div>
 
-        <!-- Section 5: Structured Class / Video Manager (Filter by Course -> Channel, Add, Reorder, Delete) -->
+        <!-- Section 5: Structured Class / Video Manager -->
         <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-3">
           <div class="font-bold text-slate-900">৫. ক্লাস ও প্লেলিস্ট ম্যানেজমেন্ট (অ্যাড / ক্রম পরিবর্তন / ডিলিট)</div>
 
@@ -360,8 +398,8 @@
     ];
 
     const DEFAULT_CHANNELS = [
-      { id: "ch_gd_1", courseId: "graphic", name: "Learn Graphic Bangla", desc: "সহজ বাংলায় ফটোশপ ও ইলাস্ট্রেটর টিউটোরিয়াল।", logo: "" },
-      { id: "ch_ex_1", courseId: "excel", name: "Excel Master BD", desc: "ডেটা এন্ট্রি, ফর্মুলা ও ড্যাশবোর্ড প্রজেক্ট।", logo: "" }
+      { id: "ch_gd_1", courseId: "graphic", name: "Learn Graphic Bangla", desc: "সহজ বাংলায় ফটোশপ ও ইলাস্ট্রেটর টিউটোরিয়াল।", logo: "", ytUrl: "", fbUrl: "", fbGroupUrl: "" },
+      { id: "ch_ex_1", courseId: "excel", name: "Excel Master BD", desc: "ডেটা এন্ট্রি, ফর্মুলা ও ড্যাশবোর্ড প্রজেক্ট।", logo: "", ytUrl: "", fbUrl: "", fbGroupUrl: "" }
     ];
 
     const DEFAULT_VIDEOS = [
@@ -686,9 +724,9 @@
       document.getElementById("channelsSection").classList.add("hidden");
       document.getElementById("videosSection").classList.remove("hidden");
 
-      // Populate Channel Logo & Name in the top bar
       const logoBox = document.getElementById("activeChannelLogo");
       const nameBox = document.getElementById("activeChannelName");
+      const socialsBox = document.getElementById("activeChannelSocials");
       if (ch) {
         nameBox.textContent = ch.name;
         if (ch.logo) {
@@ -698,6 +736,19 @@
           logoBox.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-rose-100 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0";
           logoBox.innerHTML = `<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
         }
+
+        // Render Social Links (YouTube, FB Page, FB Group)
+        const links = [];
+        if (ch.ytUrl) {
+          links.push(`<a href="${ch.ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold transition">▶ YouTube</a>`);
+        }
+        if (ch.fbUrl) {
+          links.push(`<a href="${ch.fbUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-semibold transition">f FB পেজ</a>`);
+        }
+        if (ch.fbGroupUrl) {
+          links.push(`<a href="${ch.fbGroupUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-semibold transition">👥 FB গ্রুপ</a>`);
+        }
+        socialsBox.innerHTML = links.join("");
       }
 
       renderVideosList(channelId);
@@ -708,6 +759,7 @@
         document.getElementById("playingVideoTitle").textContent = "কোনো ভিডিও নেই";
         document.getElementById("playingVideoNote").textContent = "";
         document.getElementById("markCompleteBtn").classList.add("hidden");
+        updateVideoNavButtons();
       } else {
         playVideo(list[0].id);
       }
@@ -742,6 +794,38 @@
       document.getElementById("playingVideoNote").textContent = v.note || "";
       updateMarkCompleteButton();
       if (selectedChannelId) renderVideosList(selectedChannelId);
+      updateVideoNavButtons();
+    }
+
+    function updateVideoNavButtons() {
+      const prevBtn = document.getElementById("prevVideoBtn");
+      const nextBtn = document.getElementById("nextVideoBtn");
+      const numBadge = document.getElementById("currentClassNumberBadge");
+      if (!prevBtn || !nextBtn || !numBadge) return;
+
+      const list = dbState.videos.filter((v) => v.channelId === selectedChannelId);
+      const idx = list.findIndex((v) => v.id === playingVideoId);
+
+      if (idx === -1 || !list.length) {
+        numBadge.textContent = "(০)";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      numBadge.textContent = `(${toBn(idx + 1)})`;
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= list.length - 1;
+    }
+
+    function navigateVideo(direction) {
+      const list = dbState.videos.filter((v) => v.channelId === selectedChannelId);
+      if (!list.length) return;
+      const idx = list.findIndex((v) => v.id === playingVideoId);
+      const nextIdx = idx + direction;
+      if (nextIdx >= 0 && nextIdx < list.length) {
+        playVideo(list[nextIdx].id);
+      }
     }
 
     function updateMarkCompleteButton() {
@@ -780,7 +864,7 @@
       if (selectedChannelId) renderVideosList(selectedChannelId);
     }
 
-    // ================= STAR RATING (Colorless initially -> Golden) =================
+    // ================= STAR RATING =================
     function renderRatingUI(channelId) {
       const r = dbState.ratings[channelId] || { sum: 0, count: 0 };
       const avg = r.count ? (r.sum / r.count).toFixed(1) : "0.0";
@@ -1022,6 +1106,7 @@
       renderAdminVideosList();
       if (!document.getElementById("videosSection").classList.contains("hidden") && selectedChannelId === selectedChId) {
         renderVideosList(selectedChannelId);
+        updateVideoNavButtons();
       }
       await saveToFirebase();
       showToast("ক্লাসের ক্রম পরিবর্তন হয়েছে ✓");
@@ -1243,11 +1328,17 @@
         courseId,
         name,
         desc: document.getElementById("newChannelDesc").value.trim(),
-        logo: pendingNewChannelLogo
+        logo: pendingNewChannelLogo,
+        ytUrl: document.getElementById("newChannelYt").value.trim(),
+        fbUrl: document.getElementById("newChannelFb").value.trim(),
+        fbGroupUrl: document.getElementById("newChannelFbGroup").value.trim()
       });
       pendingNewChannelLogo = "";
       document.getElementById("newChannelName").value = "";
       document.getElementById("newChannelDesc").value = "";
+      document.getElementById("newChannelYt").value = "";
+      document.getElementById("newChannelFb").value = "";
+      document.getElementById("newChannelFbGroup").value = "";
       document.getElementById("newChannelLogoStatus").textContent = "ডিফল্ট আইকন ব্যবহার হবে";
       renderCourses();
       populateAdminSelects();
@@ -1276,6 +1367,7 @@
       renderAdminVideosList();
       if (!document.getElementById("videosSection").classList.contains("hidden") && selectedChannelId === channelId) {
         renderVideosList(selectedChannelId);
+        updateVideoNavButtons();
       }
       await saveToFirebase();
       showToast("নতুন ক্লাস যোগ হয়েছে ✅");
