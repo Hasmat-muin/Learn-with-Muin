@@ -101,7 +101,6 @@
 
       <!-- YouTube Channels View -->
       <div id="channelsSection" class="hidden space-y-4">
-        <!-- Modern Back Button -->
         <button onclick="backToCourses()" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-sm text-xs sm:text-sm font-semibold transition">
           <span class="w-5 h-5 rounded-full bg-slate-100 group-hover:bg-emerald-100 flex items-center justify-center transition-transform group-hover:-translate-x-0.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -119,54 +118,51 @@
         <div id="channelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
       </div>
 
-      <!-- Theater Mode / Videos View -->
-      <div id="videosSection" class="hidden space-y-4">
+      <!-- Theater Mode / Videos View (Compact, Back Button Inside & Rating on Right) -->
+      <div id="videosSection" class="hidden space-y-3">
 
-        <!-- Modern Back Button Above Channel Bar -->
-        <div>
-          <button onclick="backToChannels()" class="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-sm text-xs font-semibold transition">
-            <span class="w-5 h-5 rounded-full bg-slate-100 group-hover:bg-emerald-100 flex items-center justify-center transition-transform group-hover:-translate-x-0.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </span>
-            <span>চ্যানেল তালিকায় ফিরে যান</span>
-          </button>
-        </div>
-
-        <!-- Top Bar: Channel Logo + Name + Social Links (Left) | Rating Box (Right) -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div id="activeChannelLogo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-rose-50 flex items-center justify-center shrink-0"></div>
-            <div class="min-w-0 space-y-1">
-              <h2 id="activeChannelName" class="font-bold text-slate-900 text-base sm:text-lg truncate leading-tight"></h2>
-              <!-- Social Links Container (YT, FB Page, FB Group) -->
-              <div id="activeChannelSocials" class="flex flex-wrap items-center gap-1.5"></div>
+        <!-- Single Clean Top Bar: Logo + Name + Back Button (Left) | Rating Box (Right) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2.5 sm:p-3.5 flex items-center justify-between gap-2">
+          <!-- Left: Channel Logo, Name, Back Button & Socials -->
+          <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+            <div id="activeChannelLogo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-slate-200 bg-rose-50 flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <h2 id="activeChannelName" class="font-bold text-slate-900 text-xs sm:text-base truncate leading-tight"></h2>
+              <button onclick="backToChannels()" class="group inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition mt-0.5 whitespace-nowrap">
+                <span class="transition-transform group-hover:-translate-x-0.5">←</span>
+                <span>চ্যানেল তালিকায় ফিরুন</span>
+              </button>
+              <!-- Social Links (YT, FB Page, FB Group) -->
+              <div id="activeChannelSocials" class="flex flex-wrap items-center gap-1 mt-1 empty:hidden"></div>
             </div>
           </div>
 
-          <!-- Compact Rating Box -->
-          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 shrink-0">
-            <div id="channelRatingHeader" class="flex items-center gap-1 text-xs text-slate-700 whitespace-nowrap"></div>
+          <!-- Right: Compact Rating Box -->
+          <div class="flex flex-col items-end gap-0.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2 py-1.5 sm:px-3 sm:py-2 shrink-0">
             <div class="flex items-center gap-0.5" id="starRatingButtons" onmouseleave="updateStarHoverUI(0)"></div>
-            <span id="ratingFeedbackText" class="text-[10px] font-semibold text-emerald-700 hidden sm:inline"></span>
+            <div class="flex items-center gap-1.5 text-[10px] sm:text-xs text-slate-600 whitespace-nowrap">
+              <div id="channelRatingHeader" class="flex items-center gap-0.5"></div>
+              <span id="ratingFeedbackText" class="text-[9px] font-semibold text-emerald-700 hidden sm:inline"></span>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-          <!-- Left: Video Player & Title Card -->
-          <div class="lg:col-span-2 flex flex-col gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+          <!-- Left: Video Player & Compact Title Card -->
+          <div class="lg:col-span-2 flex flex-col gap-2.5 sm:gap-3">
             <div class="bg-black rounded-2xl overflow-hidden aspect-video shadow-md border border-slate-800">
               <iframe id="theaterIframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-1 min-w-0 flex-1">
-                  <h3 id="playingVideoTitle" class="text-base sm:text-lg font-bold text-slate-900">ভিডিও নির্বাচন করুন</h3>
-                  <p id="playingVideoNote" class="text-xs sm:text-sm text-slate-600"></p>
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4">
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="space-y-0.5 min-w-0 flex-1">
+                  <h3 id="playingVideoTitle" class="text-xs sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">ভিডিও নির্বাচন করুন</h3>
+                  <p id="playingVideoNote" class="text-[11px] sm:text-xs text-slate-600"></p>
                 </div>
                 <button
                   id="markCompleteBtn"
                   onclick="toggleVideoComplete()"
-                  class="hidden shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition"
+                  class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border transition whitespace-nowrap"
                 >
                   <span id="markCompleteIcon">○</span>
                   <span id="markCompleteText">দেখা শেষ</span>
@@ -175,27 +171,27 @@
             </div>
           </div>
 
-          <!-- Right: Taller Classes List Box with Prev / Next Buttons & Current Class Number -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-              <h4 class="font-bold text-slate-900 text-sm whitespace-nowrap">এই চ্যানেলের ক্লাস সমূহ</h4>
-              <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Right: Taller & Compact Classes List Box -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
+              <h4 class="font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">এই চ্যানেলের ক্লাস সমূহ</h4>
+              <div class="flex items-center gap-1 shrink-0">
                 <button
                   id="prevVideoBtn"
                   onclick="navigateVideo(-1)"
                   title="আগের ক্লাস"
-                  class="w-7 h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-sm font-bold text-slate-700 transition"
+                  class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-xs font-bold text-slate-700 transition"
                 >←</button>
                 <button
                   id="nextVideoBtn"
                   onclick="navigateVideo(1)"
                   title="পরের ক্লাস"
-                  class="w-7 h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-sm font-bold text-slate-700 transition"
+                  class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-slate-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center text-xs font-bold text-slate-700 transition"
                 >→</button>
-                <span id="currentClassNumberBadge" class="text-xs font-bold text-emerald-700 min-w-[26px] text-center">(০)</span>
+                <span id="currentClassNumberBadge" class="text-[11px] sm:text-xs font-bold text-emerald-700 min-w-[22px] text-center">(০)</span>
               </div>
             </div>
-            <div id="videosList" class="space-y-2 flex-1 max-h-[540px] overflow-y-auto pr-1"></div>
+            <div id="videosList" class="space-y-1.5 flex-1 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -730,23 +726,23 @@
       if (ch) {
         nameBox.textContent = ch.name;
         if (ch.logo) {
-          logoBox.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shrink-0";
+          logoBox.className = "w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-slate-200 bg-white flex items-center justify-center shrink-0";
           logoBox.innerHTML = `<img src="${ch.logo}" alt="${ch.name}" class="w-full h-full object-cover" />`;
         } else {
-          logoBox.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-rose-100 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0";
-          logoBox.innerHTML = `<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+          logoBox.className = "w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-rose-100 bg-rose-50 text-rose-600 flex items-center justify-center shrink-0";
+          logoBox.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
         }
 
         // Render Social Links (YouTube, FB Page, FB Group)
         const links = [];
         if (ch.ytUrl) {
-          links.push(`<a href="${ch.ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold transition">▶ YouTube</a>`);
+          links.push(`<a href="${ch.ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[9px] sm:text-[10px] font-semibold transition">▶ YouTube</a>`);
         }
         if (ch.fbUrl) {
-          links.push(`<a href="${ch.fbUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] font-semibold transition">f FB পেজ</a>`);
+          links.push(`<a href="${ch.fbUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[9px] sm:text-[10px] font-semibold transition">f FB পেজ</a>`);
         }
         if (ch.fbGroupUrl) {
-          links.push(`<a href="${ch.fbGroupUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-semibold transition">👥 FB গ্রুপ</a>`);
+          links.push(`<a href="${ch.fbGroupUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[9px] sm:text-[10px] font-semibold transition">👥 FB গ্রুপ</a>`);
         }
         socialsBox.innerHTML = links.join("");
       }
@@ -777,9 +773,9 @@
         const isDone = completedVideos.includes(v.id);
         const isActive = playingVideoId === v.id;
         return `
-          <button onclick="playVideo('${v.id}')" class="w-full text-left p-2.5 rounded-xl border transition text-xs font-semibold flex items-center justify-between gap-2 ${isActive ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300'}">
+          <button onclick="playVideo('${v.id}')" class="w-full text-left px-2.5 py-2 rounded-xl border transition text-[11px] sm:text-xs font-semibold flex items-center justify-between gap-2 ${isActive ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300'}">
             <span class="truncate">${toBn(i + 1)}. ${v.title}</span>
-            ${isDone ? '<span class="shrink-0 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]" title="দেখা শেষ">✓</span>' : ''}
+            ${isDone ? '<span class="shrink-0 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[9px]" title="দেখা শেষ">✓</span>' : ''}
           </button>
         `;
       }).join("");
@@ -839,11 +835,11 @@
       btn.classList.remove("hidden");
       const isDone = completedVideos.includes(playingVideoId);
       if (isDone) {
-        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700";
+        btn.className = "shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border transition bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700 whitespace-nowrap";
         icon.textContent = "✓";
         text.textContent = "দেখা শেষ";
       } else {
-        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-white border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700";
+        btn.className = "shrink-0 inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold border transition bg-white border-slate-300 text-slate-700 hover:bg-emerald-50 hover:border-emerald-400 hover:text-emerald-700 whitespace-nowrap";
         icon.textContent = "○";
         text.textContent = "দেখা শেষ";
       }
@@ -870,7 +866,7 @@
       const avg = r.count ? (r.sum / r.count).toFixed(1) : "0.0";
       const myRating = userRatings[channelId] || 0;
 
-      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-amber-400 text-sm leading-none">★</span> <span class="font-bold text-slate-900">${avg}</span> <span class="text-slate-500">(${toBn(r.count)} জন)</span>`;
+      document.getElementById("channelRatingHeader").innerHTML = `<span class="text-amber-400 text-xs leading-none">★</span> <span class="font-bold text-slate-900">${avg}</span> <span class="text-slate-500">(${toBn(r.count)})</span>`;
       document.getElementById("ratingFeedbackText").textContent = myRating ? `আপনি: ${toBn(myRating)}★` : "";
 
       document.getElementById("starRatingButtons").innerHTML = [1, 2, 3, 4, 5].map((s) => `
@@ -878,7 +874,7 @@
           data-star="${s}"
           onmouseenter="updateStarHoverUI(${s})"
           onclick="submitRating('${channelId}', ${s})"
-          class="text-xl leading-none transition-colors duration-150 ${s <= myRating ? 'text-amber-400' : 'text-slate-300'}"
+          class="text-sm sm:text-lg leading-none transition-colors duration-150 ${s <= myRating ? 'text-amber-400' : 'text-slate-300'}"
           title="${s} স্টার"
         >★</button>
       `).join("");
