@@ -186,10 +186,10 @@
             <p id="advance-banner-text" class="text-emerald-800 font-bold text-base sm:text-lg"></p>
         </div>
 
-        <!-- Active Task Table (Header Bar now includes Task Buttons + Daily Progress Bar) -->
+        <!-- Active Task Table (Header Bar includes Single-Row Swipeable Task Buttons + Daily Progress Bar) -->
         <section id="active-task-section" class="fade-in"></section>
 
-        <!-- Bottom Goal Progress Card (Daily Progress moved inside Table Header) -->
+        <!-- Bottom Goal Progress Card -->
         <section class="rounded-2xl bg-navy text-white p-5 sm:p-6 shadow-md border border-gold/30 relative overflow-hidden">
             <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold/10 blur-2xl pointer-events-none"></div>
 
@@ -653,14 +653,14 @@
                         : 'bg-white/10 text-slate-200 border-white/20 hover:bg-white/20 hover:text-white';
                 return `
                     <button onclick="selectGroupIndex(${idx})"
-                        class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border transition whitespace-nowrap ${pillStyle}">
+                        class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border transition whitespace-nowrap shrink-0 ${pillStyle}">
                         ${!isEditMode && isComplete ? '✓ ' : ''}${escapeHtml(g.title)}
                     </button>
                 `;
             }).join('');
 
             return `
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar whitespace-nowrap pb-0.5">
                     ${pills}
                     <button type="button" onclick="addNewGroupInline()" title="নতুন Task Group যোগ করুন"
                         class="w-7 h-7 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-gold border border-dashed border-gold/50 flex items-center justify-center text-sm font-bold transition shrink-0">
@@ -700,14 +700,13 @@
             const dailyPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
             const allCompletedToday = !isEditMode && totalCount > 0 && doneCount === totalCount;
 
-            // Combined Header Bar: Task Pills (+) + Active Title / Edit Input + Daily Progress Bar
             const headerBarHtml = `
-                <div class="bg-navy text-white px-4 py-3.5 border-b-2 border-navy space-y-3">
-                    <!-- Top Row: Task Switcher Pills inside Header -->
+                <div class="bg-navy text-white px-4 py-3 border-b-2 border-navy space-y-2.5">
+                    <!-- Top Row: Single-Row Swipeable Task Switcher Pills inside Header -->
                     ${buildHeaderPillsHtml()}
 
                     <!-- Bottom Row: Active Group Title (Left) & Compact Daily Progress Bar (Right) -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-white/15">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/15">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
                             ${isEditMode
                                 ? `
