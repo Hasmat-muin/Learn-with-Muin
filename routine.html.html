@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Routine & Goal Tracker — Muin Spark</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0f2635',
+                            light: '#1a3b50',
+                            dark: '#091822'
+                        },
+                        gold: {
+                            DEFAULT: '#c5a059',
+                            light: '#d8b97c',
+                            dark: '#a8843f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0f2635;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        .progress-fill {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5a059;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .routine-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .routine-table th,
+        .routine-table td {
+            border: 1.5px solid #0f2635;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-navy antialiased selection:bg-gold/30 selection:text-navy flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div class="flex items-center gap-3 rounded-xl bg-navy px-5 py-3 text-white shadow-xl border border-gold/40">
+            <span id="toast-icon" class="text-gold text-lg">✓</span>
+            <p id="toast-message" class="text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 fade-in">
+            <h3 id="modal-title" class="text-xl font-bold text-navy mb-2">আপনি কি নিশ্চিত?</h3>
+            <p id="modal-desc" class="text-slate-600 text-sm mb-6">এই কাজটি বাতিল করা যাবে না।</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition">
+                    বাতিল করুন
+                </button>
+                <button id="modal-confirm" class="px-5 py-2 rounded-xl bg-navy text-white text-sm font-medium hover:bg-navy-light transition shadow-md">
+                    নিশ্চিত করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Days Picker Modal -->
+    <div id="days-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 fade-in">
+            <h3 class="text-lg font-bold text-navy mb-1">বার নির্বাচন করুন</h3>
+            <p id="days-modal-sub" class="text-xs text-slate-500 mb-4"></p>
+            <div id="days-modal-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-6"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeDaysModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                    বাতিল
+                </button>
+                <button type="button" onclick="saveDaysModal()" class="px-5 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-light transition shadow-sm">
+                    সংরক্ষণ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Edit Modal -->
+    <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 fade-in">
+            <h3 class="text-lg font-bold text-navy mb-4">লক্ষ্য সম্পাদনা করুন</h3>
+            <form id="goal-modal-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-navy mb-1">আপনার মূল লক্ষ্য</label>
+                    <input type="text" id="input-goal-title" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-navy mb-1">টার্গেট কাজ সংখ্যা</label>
+                    <input type="number" id="input-goal-target" min="1" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold text-sm">
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-navy font-medium cursor-pointer">
+                    <input type="checkbox" id="reset-goal-progress-on-save" class="rounded border-slate-300 text-navy focus:ring-gold">
+                    <span>নতুন লক্ষ্য অনুযায়ী অগ্রগতি ০ থেকে শুরু করুন</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                        বাতিল
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-light transition shadow-sm">
+                        আপডেট করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <a href="index.html" title="Muin Spark-এ ফিরে যান"
+                    class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-navy hover:text-emerald-700 text-xs font-semibold transition shrink-0">
+                    ← <span class="hidden sm:inline">কোর্সে ফিরুন</span>
+                </a>
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-navy flex items-center justify-center shadow-sm border border-gold/40 shrink-0">
+                    <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-bold text-navy leading-tight truncate">My Routine & Goal Tracker</h1>
+                    <p id="today-date-label" class="text-[11px] sm:text-xs text-slate-500">দৈনিক রুটিন ও লক্ষ্য ট্র্যাকার</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="toggle-edit-btn" onclick="toggleEditMode()"
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/50 bg-amber-50 hover:bg-amber-100 text-navy shadow-sm">
+                    <span>✏️ এডিট</span>
+                </button>
+                <button onclick="openResetModal()" title="নতুন দিন শুরু করুন"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition border border-slate-200">
+                    <svg class="w-3.5 h-3.5 text-gold-dark" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">নতুন দিন</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Step Pills + Add Group (+) Button -->
+        <div class="flex flex-wrap items-center gap-2">
+            <div id="step-pills" class="flex flex-wrap items-center gap-2"></div>
+            <button type="button" onclick="addNewGroupInline()" title="নতুন Task Group যোগ করুন"
+                class="w-8 h-8 rounded-xl bg-navy/5 hover:bg-navy text-navy hover:text-gold border border-dashed border-navy/40 flex items-center justify-center text-base font-bold transition">
+                +
+            </button>
+        </div>
+
+        <!-- Auto-Advance Banner -->
+        <div id="advance-banner" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-4 text-center fade-in">
+            <p id="advance-banner-text" class="text-emerald-800 font-bold text-base sm:text-lg"></p>
+        </div>
+
+        <!-- Active Task Table -->
+        <section id="active-task-section" class="fade-in"></section>
+
+        <!-- Bottom Progress Card -->
+        <section class="rounded-2xl bg-navy text-white p-5 sm:p-6 shadow-md border border-gold/30 relative overflow-hidden space-y-5">
+            <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold/10 blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                        <p class="text-xs font-medium text-slate-300 uppercase tracking-wider">আজকের অগ্রগতি (Daily Progress)</p>
+                        <p class="text-sm text-white mt-0.5">
+                            সম্পন্ন হয়েছে: <span id="daily-done-count" class="font-bold text-gold">0</span> / <span id="daily-total-count" class="font-bold text-white">0</span> টি কাজ
+                        </p>
+                    </div>
+                    <span id="daily-percent" class="text-2xl font-bold text-gold leading-none">0%</span>
+                </div>
+                <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden p-0.5">
+                    <div id="daily-progress-bar" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light rounded-full progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="relative z-10 border-t border-white/15 pt-4">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-gold uppercase tracking-wider">মূল লক্ষ্য (Goal Progress)</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <h3 id="display-goal-title" class="text-base sm:text-lg font-bold text-white truncate">
+                                সেমিস্টার ফাইনালে A+ অর্জন করা
+                            </h3>
+                            <button type="button" onclick="openGoalModal()" title="লক্ষ্য পরিবর্তন করুন"
+                                class="w-7 h-7 rounded-lg bg-white/10 hover:bg-gold/30 text-gold flex items-center justify-center transition shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-0.5">
+                            মোট সম্পন্ন: <span id="display-goal-completed" class="font-bold text-gold">0</span> / <span id="display-goal-target" class="font-bold text-white">50</span> টি টাস্ক
+                        </p>
+                    </div>
+                    <span id="display-goal-percent" class="text-2xl font-bold text-gold leading-none shrink-0">0%</span>
+                </div>
+                <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden p-0.5">
+                    <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light rounded-full progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-100 py-5 text-center text-xs text-slate-400">
+        <p>© 2026 My Routine & Goal Tracker • Muin Spark by BHMverse</p>
+    </footer>
+
+    <script>
+        const DEFAULT_STATE = {
+            goal: {
+                title: 'সেমিস্টার ফাইনালে A+ অর্জন করা',
+                targetTasks: 50,
+                completedTotal: 0
+            },
+            activeGroupIndex: 0,
+            groups: [
+                {
+                    id: 'g1',
+                    title: 'Task 1 (Life style)',
+                    rows: [
+                        { id: 'r1', sub: 'ঘুম থেকে উঠা', todo: 'সকালে ঘুম থেকে উঠা, দাঁত ব্রাশ করা, নামাজ পড়া ইত্যাদি', startTime: '04:00', endTime: '05:00', time: '4:00 AM - 5:00 AM', days: [0,1,2,3,4,5,6], done: false },
+                        { id: 'r2', sub: 'নাস্তা করা', todo: 'সকালে নাস্তা করা কমপ্লিট করা', startTime: '05:00', endTime: '05:25', time: '5:00 AM - 5:25 AM', days: [0,1,2,3,4,5,6], done: false },
+                        { id: 'r3', sub: 'ব্যায়াম করা', todo: '—', startTime: '05:25', endTime: '05:35', time: '5:25 AM - 5:35 AM', days: [0,1,2,3,4,5,6], done: false }
+                    ]
+                },
+                {
+                    id: 'g2',
+                    title: 'Task 2 (Coaching)',
+                    rows: [
+                        { id: 'r4', sub: 'কোচিং প্রস্তুতি', todo: 'পড়া রিভিশন দেওয়া ও ব্যাগ গোছানো', startTime: '06:00', endTime: '06:45', time: '6:00 AM - 6:45 AM', days: [0,1,2,3,4,6], done: false },
+                        { id: 'r5', sub: 'কোচিং ক্লাস', todo: 'নিয়মিত ক্লাস ও নোট করা', startTime: '07:00', endTime: '09:00', time: '7:00 AM - 9:00 AM', days: [0,1,2,3,4,6], done: false }
+                    ]
+                },
+                {
+                    id: 'g3',
+                    title: 'Task 3 (Versity)',
+                    rows: [
+                        { id: 'r6', sub: 'ভার্সিটি ক্লাস', todo: 'সকল ক্লাসে উপস্থিত থাকা ও ল্যাব করা', startTime: '10:00', endTime: '15:00', time: '10:00 AM - 3:00 PM', days: [0,1,2,3,4], done: false }
+                    ]
+                },
+                {
+                    id: 'g4',
+                    title: 'Task 4 (Private)',
+                    rows: [
+                        { id: 'r7', sub: 'প্রাইভেট পড়া', todo: 'হোমওয়ার্ক শেষ করা ও প্র্যাকটিস', startTime: '17:00', endTime: '19:00', time: '5:00 PM - 7:00 PM', days: [0,1,2,3,4,6], done: false }
+                    ]
+                }
+            ]
+        };
+
+        const STORAGE_KEY = 'my_routine_sketch_tracker_v2';
+        const DAY_NAMES = [
+            { id: 0, short: 'রবি' },
+            { id: 1, short: 'সোম' },
+            { id: 2, short: 'মঙ্গল' },
+            { id: 3, short: 'বুধ' },
+            { id: 4, short: 'বৃহঃ' },
+            { id: 5, short: 'শুক্র' },
+            { id: 6, short: 'শনি' }
+        ];
+        const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+        let appState = loadState();
+        let isEditMode = false;
+        let pendingConfirmAction = null;
+        let advanceTimeout = null;
+        let daysModalTarget = null;
+
+        function getTodayDateString() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatTime12h(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return timeStr || '';
+            const [hStr, mStr] = timeStr.split(':');
+            let h = parseInt(hStr, 10);
+            if (isNaN(h)) return timeStr;
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${mStr} ${ampm}`;
+        }
+
+        function formatTimeRange(row) {
+            if (row.startTime && row.endTime) {
+                return `${formatTime12h(row.startTime)} - ${formatTime12h(row.endTime)}`;
+            }
+            return row.time || '—';
+        }
+
+        function hasTimeOverlap(s1, e1, s2, e2) {
+            if (!s1 || !e1 || !s2 || !e2) return false;
+            return s1 < e2 && s2 < e1;
+        }
+
+        function checkDuplicateTime(groupId, startTime, endTime, days, excludeRowId = null) {
+            const group = appState.groups.find(g => g.id === groupId);
+            if (!group) return null;
+            for (const r of group.rows) {
+                if (r.id === excludeRowId) continue;
+                const rDays = Array.isArray(r.days) ? r.days : ALL_DAYS;
+                if (days.some(d => rDays.includes(d)) && hasTimeOverlap(startTime, endTime, r.startTime, r.endTime)) {
+                    return r;
+                }
+            }
+            return null;
+        }
+
+        function isRowActiveToday(row) {
+            const today = new Date().getDay();
+            const days = Array.isArray(row.days) ? row.days : ALL_DAYS;
+            return days.includes(today);
+        }
+
+        function loadState() {
+            let state = null;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.groups) && parsed.goal) {
+                        state = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load state:', err);
+            }
+            if (!state) state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            const todayStr = getTodayDateString();
+            if (state.lastActiveDate && state.lastActiveDate !== todayStr) {
+                state.groups.forEach(g => g.rows.forEach(r => { r.done = false; }));
+                state.activeGroupIndex = 0;
+            }
+            state.lastActiveDate = todayStr;
+            return state;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Could not save state:', err);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(message, icon = '✓') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2600);
+        }
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        function openResetModal() {
+            openConfirmModal(
+                'নতুন দিন শুরু করতে চান?',
+                'আজকের সকল চেকবক্স রিসেট হবে, তবে আপনার মোট লক্ষ্য পূরণের অগ্রগতি সংরক্ষিত থাকবে।',
+                () => {
+                    appState.groups.forEach(g => g.rows.forEach(r => { r.done = false; }));
+                    appState.activeGroupIndex = 0;
+                    saveState();
+                    renderRoutineView();
+                    showToast('নতুন দিনের রুটিন শুরু হয়েছে!');
+                }
+            );
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('toggle-edit-btn');
+            if (isEditMode) {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-navy text-white hover:bg-navy-light shadow-sm';
+                btn.innerHTML = '<span>✓ সম্পন্ন</span>';
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/50 bg-amber-50 hover:bg-amber-100 text-navy shadow-sm';
+                btn.innerHTML = '<span>✏️ এডিট</span>';
+            }
+            renderRoutineView();
+        }
+
+        function selectGroupIndex(idx) {
+            if (idx >= 0 && idx < appState.groups.length) {
+                appState.activeGroupIndex = idx;
+                saveState();
+                renderRoutineView();
+            }
+        }
+
+        function addNewGroupInline() {
+            const nextNum = appState.groups.length + 1;
+            appState.groups.push({
+                id: 'g_' + Date.now(),
+                title: `Task ${nextNum} (New)`,
+                rows: []
+            });
+            appState.activeGroupIndex = appState.groups.length - 1;
+            if (!isEditMode) toggleEditMode();
+            else renderRoutineView();
+            saveState();
+            showToast('নতুন গ্রুপ তৈরি হয়েছে! শিরোনামে নাম বদলাতে পারেন।');
+        }
+
+        function updateGroupTitle(groupId, newTitle) {
+            const group = appState.groups.find(g => g.id === groupId);
+            if (!group) return;
+            const trimmed = newTitle.trim();
+            if (trimmed) {
+                group.title = trimmed;
+                saveState();
+                renderStepPills();
+            }
+        }
+
+        function confirmDeleteGroup(groupId) {
+            openConfirmModal(
+                'গ্রুপটি মুছে ফেলতে চান?',
+                'এই গ্রুপের ভেতরের সকল কাজ স্থায়ীভাবে মুছে যাবে।',
+                () => {
+                    appState.groups = appState.groups.filter(g => g.id !== groupId);
+                    if (appState.activeGroupIndex >= appState.groups.length) {
+                        appState.activeGroupIndex = Math.max(0, appState.groups.length - 1);
+                    }
+                    saveState();
+                    renderRoutineView();
+                    showToast('গ্রুপ মুছে ফেলা হয়েছে।', '🗑');
+                }
+            );
+        }
+
+        function updateRowField(groupId, rowId, field, value) {
+            const group = appState.groups.find(g => g.id === groupId);
+            if (!group) return;
+            const row = group.rows.find(r => r.id === rowId);
+            if (!row) return;
+
+            if (field === 'startTime' || field === 'endTime') {
+                const nextStart = field === 'startTime' ? value : row.startTime;
+                const nextEnd = field === 'endTime' ? value : row.endTime;
+                if (nextStart && nextEnd && nextEnd <= nextStart) {
+                    showToast('শেষের সময় শুরুর সময়ের পরের হতে হবে।', '⚠');
+                    renderRoutineView();
+                    return;
+                }
+                const days = Array.isArray(row.days) ? row.days : ALL_DAYS;
+                const overlap = checkDuplicateTime(groupId, nextStart, nextEnd, days, rowId);
+                if (overlap) {
+                    showToast(`সময় মিলে গেছে! "${overlap.sub}" একই সময়ে আছে।`, '⚠');
+                    renderRoutineView();
+                    return;
+                }
+                row[field] = value;
+                row.time = `${formatTime12h(row.startTime)} - ${formatTime12h(row.endTime)}`;
+            } else {
+                row[field] = value.trim() || (field === 'todo' ? '—' : row[field]);
+            }
+            saveState();
+        }
+
+        function addRowInline(groupId) {
+            const group = appState.groups.find(g => g.id === groupId);
+            if (!group) return;
+            group.rows.push({
+                id: 'r_' + Date.now(),
+                sub: 'নতুন কাজ',
+                todo: '—',
+                startTime: '',
+                endTime: '',
+                time: '—',
+                days: [...ALL_DAYS],
+                done: false
+            });
+            saveState();
+            renderRoutineView();
+            showToast('নতুন সারি যোগ হয়েছে! সময় ও নাম বসান।');
+        }
+
+        function confirmDeleteRow(groupId, rowId) {
+            openConfirmModal(
+                'কাজটি মুছে ফেলতে চান?',
+                'এই কাজটি তালিকা থেকে স্থায়ীভাবে মুছে যাবে।',
+                () => {
+                    const group = appState.groups.find(g => g.id === groupId);
+                    if (!group) return;
+                    group.rows = group.rows.filter(r => r.id !== rowId);
+                    saveState();
+                    renderRoutineView();
+                    showToast('কাজটি মুছে ফেলা হয়েছে।', '🗑');
+                }
+            );
+        }
+
+        function openDaysModal(groupId, rowId) {
+            const group = appState.groups.find(g => g.id === groupId);
+            const row = group && group.rows.find(r => r.id === rowId);
+            if (!row) return;
+            daysModalTarget = { groupId, rowId };
+            document.getElementById('days-modal-sub').textContent = `কাজ: ${row.sub}`;
+            const currentDays = Array.isArray(row.days) ? row.days : ALL_DAYS;
+            document.getElementById('days-modal-checkboxes').innerHTML = DAY_NAMES.map(d => `
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-navy cursor-pointer hover:border-gold">
+                    <input type="checkbox" name="modal-day" value="${d.id}" ${currentDays.includes(d.id) ? 'checked' : ''} class="rounded text-navy focus:ring-gold">
+                    <span>${d.short}</span>
+                </label>
+            `).join('');
+            const modal = document.getElementById('days-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDaysModal() {
+            const modal = document.getElementById('days-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            daysModalTarget = null;
+        }
+
+        function saveDaysModal() {
+            if (!daysModalTarget) return;
+            const checked = Array.from(document.querySelectorAll('input[name="modal-day"]:checked')).map(cb => parseInt(cb.value, 10));
+            if (checked.length === 0) {
+                showToast('অন্তত একটি বার নির্বাচন করুন।', '⚠');
+                return;
+            }
+            const group = appState.groups.find(g => g.id === daysModalTarget.groupId);
+            const row = group && group.rows.find(r => r.id === daysModalTarget.rowId);
+            if (row) {
+                row.days = checked;
+                saveState();
+                renderRoutineView();
+                showToast('বার সংরক্ষণ করা হয়েছে!');
+            }
+            closeDaysModal();
+        }
+
+        function openGoalModal() {
+            document.getElementById('input-goal-title').value = appState.goal.title;
+            document.getElementById('input-goal-target').value = appState.goal.targetTasks;
+            document.getElementById('reset-goal-progress-on-save').checked = false;
+            const modal = document.getElementById('goal-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoalModal() {
+            const modal = document.getElementById('goal-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleRowDone(groupId, rowId) {
+            const group = appState.groups.find(g => g.id === groupId);
+            const row = group && group.rows.find(r => r.id === rowId);
+            if (!row) return;
+
+            row.done = !row.done;
+            appState.goal.completedTotal = row.done
+                ? (appState.goal.completedTotal || 0) + 1
+                : Math.max(0, (appState.goal.completedTotal || 0) - 1);
+
+            saveState();
+            renderRoutineView();
+
+            const todayRowsInGroup = group.rows.filter(isRowActiveToday);
+            const allGroupDone = todayRowsInGroup.length > 0 && todayRowsInGroup.every(r => r.done);
+            const currentIdx = appState.groups.findIndex(g => g.id === groupId);
+            if (allGroupDone && currentIdx !== -1 && currentIdx < appState.groups.length - 1) {
+                const banner = document.getElementById('advance-banner');
+                document.getElementById('advance-banner-text').textContent = `অভিনন্দন! "${group.title}" সম্পন্ন হয়েছে। পরবর্তী টাস্কে যাওয়া হচ্ছে...`;
+                banner.classList.remove('hidden');
+                clearTimeout(advanceTimeout);
+                advanceTimeout = setTimeout(() => {
+                    banner.classList.add('hidden');
+                    appState.activeGroupIndex = currentIdx + 1;
+                    saveState();
+                    renderRoutineView();
+                }, 1100);
+            }
+        }
+
+        function renderProgress() {
+            const allTodayRows = appState.groups.flatMap(g => g.rows.filter(isRowActiveToday));
+            const doneCount = allTodayRows.filter(r => r.done).length;
+            const totalCount = allTodayRows.length;
+            const dailyPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+            document.getElementById('daily-done-count').textContent = doneCount;
+            document.getElementById('daily-total-count').textContent = totalCount;
+            document.getElementById('daily-percent').textContent = `${dailyPct}%`;
+            document.getElementById('daily-progress-bar').style.width = `${dailyPct}%`;
+
+            const target = Math.max(1, appState.goal.targetTasks || 1);
+            const completedTotal = appState.goal.completedTotal || 0;
+            const goalPct = Math.min(100, Math.round((completedTotal / target) * 100));
+
+            document.getElementById('display-goal-title').textContent = appState.goal.title;
+            document.getElementById('display-goal-completed').textContent = completedTotal;
+            document.getElementById('display-goal-target').textContent = target;
+            document.getElementById('display-goal-percent').textContent = `${goalPct}%`;
+            document.getElementById('goal-progress-bar').style.width = `${goalPct}%`;
+        }
+
+        function renderStepPills() {
+            const pillsContainer = document.getElementById('step-pills');
+            pillsContainer.innerHTML = appState.groups.map((g, idx) => {
+                const isActive = idx === appState.activeGroupIndex;
+                const todayRows = g.rows.filter(isRowActiveToday);
+                const isComplete = todayRows.length > 0 && todayRows.every(r => r.done);
+                const pillStyle = isActive
+                    ? 'bg-navy text-white border-navy shadow-sm'
+                    : isComplete
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-navy/40';
+                return `
+                    <button onclick="selectGroupIndex(${idx})"
+                        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ${pillStyle}">
+                        ${!isEditMode && isComplete ? '✓ ' : ''}${escapeHtml(g.title)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderRoutineView() {
+            const section = document.getElementById('active-task-section');
+            const todayName = DAY_NAMES.find(d => d.id === new Date().getDay())?.short || '';
+            document.getElementById('today-date-label').textContent = `আজ ${todayName}বার • দৈনিক রুটিন ও লক্ষ্য ট্র্যাকার`;
+
+            if (appState.groups.length === 0) {
+                document.getElementById('step-pills').innerHTML = '';
+                section.innerHTML = `
+                    <div class="rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center bg-slate-50">
+                        <p class="text-slate-600 font-medium mb-3">কোনো রুটিন গ্রুপ নেই।</p>
+                        <button onclick="addNewGroupInline()" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-light transition">
+                            + নতুন গ্রুপ যোগ করুন
+                        </button>
+                    </div>
+                `;
+                renderProgress();
+                return;
+            }
+
+            if (appState.activeGroupIndex >= appState.groups.length) {
+                appState.activeGroupIndex = appState.groups.length - 1;
+            }
+            renderStepPills();
+
+            const group = appState.groups[appState.activeGroupIndex];
+            const visibleRows = isEditMode ? group.rows : group.rows.filter(isRowActiveToday);
+            const allTodayRows = appState.groups.flatMap(g => g.rows.filter(isRowActiveToday));
+            const allCompletedToday = !isEditMode && allTodayRows.length > 0 && allTodayRows.every(r => r.done);
+
+            const headerHtml = isEditMode
+                ? `
+                    <div class="bg-navy text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-navy">
+                        <input type="text" value="${escapeHtml(group.title)}"
+                            onchange="updateGroupTitle('${group.id}', this.value)"
+                            class="flex-1 bg-white/10 text-gold placeholder-gold/50 border border-gold/40 rounded-lg px-3 py-1.5 text-center text-base sm:text-lg font-bold focus:outline-none focus:ring-2 focus:ring-gold">
+                        <button type="button" onclick="confirmDeleteGroup('${group.id}')" title="গ্রুপ মুছুন"
+                            class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs font-semibold transition shrink-0">
+                            গ্রুপ মুছুন
+                        </button>
+                    </div>
+                `
+                : `
+                    <div class="bg-navy text-white px-4 py-3 text-center border-b-2 border-navy">
+                        <h2 class="text-lg sm:text-xl font-bold tracking-wide text-gold">${escapeHtml(group.title)}</h2>
+                    </div>
+                `;
+
+            const rowsHtml = visibleRows.length > 0
+                ? visibleRows.map(r => {
+                    if (isEditMode) {
+                        const daysCount = Array.isArray(r.days) ? r.days.length : 7;
+                        const daysLabel = daysCount === 7 ? 'প্রতিদিন' : `${daysCount} দিন`;
+                        return `
+                            <tr class="bg-amber-50/20">
+                                <td class="p-2 align-middle">
+                                    <input type="text" value="${escapeHtml(r.sub)}"
+                                        onchange="updateRowField('${group.id}', '${r.id}', 'sub', this.value)"
+                                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-navy focus:outline-none focus:border-gold">
+                                </td>
+                                <td class="p-2 align-middle">
+                                    <input type="text" value="${escapeHtml(r.todo || '')}"
+                                        onchange="updateRowField('${group.id}', '${r.id}', 'todo', this.value)"
+                                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-gold">
+                                </td>
+                                <td class="p-2 align-middle">
+                                    <div class="flex flex-col gap-1">
+                                        <input type="time" value="${escapeHtml(r.startTime || '')}"
+                                            onchange="updateRowField('${group.id}', '${r.id}', 'startTime', this.value)"
+                                            class="w-full px-1.5 py-1 rounded border border-slate-300 bg-white text-xs focus:outline-none focus:border-gold">
+                                        <input type="time" value="${escapeHtml(r.endTime || '')}"
+                                            onchange="updateRowField('${group.id}', '${r.id}', 'endTime', this.value)"
+                                            class="w-full px-1.5 py-1 rounded border border-slate-300 bg-white text-xs focus:outline-none focus:border-gold">
+                                    </div>
+                                </td>
+                                <td class="p-2 text-center align-middle">
+                                    <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                                        <button type="button" onclick="openDaysModal('${group.id}', '${r.id}')"
+                                            class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-300 text-navy text-[11px] font-semibold transition whitespace-nowrap">
+                                            বার (${daysLabel})
+                                        </button>
+                                        <button type="button" onclick="confirmDeleteRow('${group.id}', '${r.id}')" title="মুছুন"
+                                            class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                    return `
+                        <tr class="${r.done ? 'bg-emerald-50/50' : 'bg-white'} hover:bg-slate-50/80 transition">
+                            <td class="px-3 sm:px-4 py-3 font-semibold text-sm sm:text-base text-navy align-middle ${r.done ? 'line-through opacity-60' : ''}">
+                                ${escapeHtml(r.sub)}
+                            </td>
+                            <td class="px-3 sm:px-4 py-3 text-xs sm:text-sm text-slate-700 align-middle ${r.done ? 'line-through opacity-60' : ''}">
+                                ${escapeHtml(r.todo || '—')}
+                            </td>
+                            <td class="px-2 sm:px-3 py-3 text-xs sm:text-sm font-medium text-navy text-center whitespace-nowrap align-middle ${r.done ? 'opacity-60' : ''}">
+                                ${escapeHtml(formatTimeRange(r))}
+                            </td>
+                            <td class="px-2 sm:px-3 py-3 text-center align-middle">
+                                <div class="flex items-center justify-center">
+                                    <button onclick="toggleRowDone('${group.id}', '${r.id}')" aria-label="Toggle task done"
+                                        class="w-9 h-9 rounded-lg border-2 flex items-center justify-center transition ${
+                                            r.done
+                                                ? 'bg-navy border-navy text-gold shadow-sm'
+                                                : 'bg-white border-navy/70 text-transparent hover:border-gold hover:bg-amber-50'
+                                        }">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400">${isEditMode ? 'এই গ্রুপে কোনো কাজ নেই। নিচে "+ কাজ যোগ করুন" চাপুন।' : 'আজকের বারের জন্য এই টাস্ক গ্রুপে কোনো কাজ নেই।'}</td></tr>`;
+
+            const editFooterHtml = isEditMode
+                ? `
+                    <div class="border-t border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between gap-2">
+                        <button type="button" onclick="addRowInline('${group.id}')"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-semibold transition shadow-sm">
+                            <span>+ কাজ যোগ করুন</span>
+                        </button>
+                        <p class="text-[11px] text-slate-500">এডিট মোডে সব দিনের কাজ দেখাচ্ছে</p>
+                    </div>
+                `
+                : '';
+
+            const congratsCardHtml = allCompletedToday
+                ? `
+                    <div class="mt-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-5 text-center fade-in">
+                        <h3 class="text-lg sm:text-xl font-bold text-emerald-800 mb-1">🎉 অভিনন্দন! আজকের সব কাজ সম্পন্ন হয়েছে!</h3>
+                        <p class="text-xs sm:text-sm text-emerald-700 mb-3">আপনি আজকের রুটিন নিয়মিত শেষ করে আপনার লক্ষ্যের দিকে আরও একধাপ এগিয়ে গেলেন।</p>
+                        <button onclick="openResetModal()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-light transition">
+                            নতুন দিন শুরু করুন
+                        </button>
+                    </div>
+                `
+                : '';
+
+            section.innerHTML = `
+                <div class="rounded-2xl overflow-hidden shadow-sm border-2 border-navy bg-white">
+                    ${headerHtml}
+                    <div class="overflow-x-auto">
+                        <table class="routine-table">
+                            <thead>
+                                <tr class="bg-slate-100 text-navy text-xs sm:text-sm font-bold uppercase">
+                                    <th class="px-3 sm:px-4 py-2.5 text-left w-[24%]">Sub</th>
+                                    <th class="px-3 sm:px-4 py-2.5 text-left w-[38%]">To Do</th>
+                                    <th class="px-2 sm:px-3 py-2.5 text-center w-[22%]">Time</th>
+                                    <th class="px-2 sm:px-3 py-2.5 text-center w-[16%]">${isEditMode ? 'অ্যাকশন' : 'Task'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${editFooterHtml}
+                </div>
+                ${congratsCardHtml}
+            `;
+
+            renderProgress();
+        }
+
+        document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+            closeConfirmModal();
+        });
+
+        document.getElementById('goal-modal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('input-goal-title').value.trim();
+            const target = parseInt(document.getElementById('input-goal-target').value, 10);
+            const shouldReset = document.getElementById('reset-goal-progress-on-save').checked;
+            if (title && target > 0) {
+                appState.goal.title = title;
+                appState.goal.targetTasks = target;
+                if (shouldReset) appState.goal.completedTotal = 0;
+                saveState();
+                renderProgress();
+                closeGoalModal();
+                showToast('আপনার লক্ষ্য সফলভাবে আপডেট করা হয়েছে!');
+            }
+        });
+
+        renderRoutineView();
+    </script>
+</body>
+</html>
