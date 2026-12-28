@@ -51,6 +51,8 @@
             background: #c5a059;
             border-radius: 9999px;
         }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .fade-in {
             animation: fadeIn 0.25s ease-in-out;
         }
@@ -144,7 +146,7 @@
 
     <!-- Header -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <a href="index.html" title="Muin Spark-এ ফিরে যান"
                     class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-navy hover:text-emerald-700 text-xs font-semibold transition shrink-0">
@@ -177,45 +179,21 @@
         </div>
     </header>
 
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-
-        <!-- Step Pills + Add Group (+) Button -->
-        <div class="flex flex-wrap items-center gap-2">
-            <div id="step-pills" class="flex flex-wrap items-center gap-2"></div>
-            <button type="button" onclick="addNewGroupInline()" title="নতুন Task Group যোগ করুন"
-                class="w-8 h-8 rounded-xl bg-navy/5 hover:bg-navy text-navy hover:text-gold border border-dashed border-navy/40 flex items-center justify-center text-base font-bold transition">
-                +
-            </button>
-        </div>
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
 
         <!-- Auto-Advance Banner -->
         <div id="advance-banner" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-4 text-center fade-in">
             <p id="advance-banner-text" class="text-emerald-800 font-bold text-base sm:text-lg"></p>
         </div>
 
-        <!-- Active Task Table -->
+        <!-- Active Task Table (Header Bar now includes Task Buttons + Daily Progress Bar) -->
         <section id="active-task-section" class="fade-in"></section>
 
-        <!-- Bottom Progress Card -->
-        <section class="rounded-2xl bg-navy text-white p-5 sm:p-6 shadow-md border border-gold/30 relative overflow-hidden space-y-5">
+        <!-- Bottom Goal Progress Card (Daily Progress moved inside Table Header) -->
+        <section class="rounded-2xl bg-navy text-white p-5 sm:p-6 shadow-md border border-gold/30 relative overflow-hidden">
             <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold/10 blur-2xl pointer-events-none"></div>
 
             <div class="relative z-10">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <div>
-                        <p class="text-xs font-medium text-slate-300 uppercase tracking-wider">আজকের অগ্রগতি (Daily Progress)</p>
-                        <p class="text-sm text-white mt-0.5">
-                            সম্পন্ন হয়েছে: <span id="daily-done-count" class="font-bold text-gold">0</span> / <span id="daily-total-count" class="font-bold text-white">0</span> টি কাজ
-                        </p>
-                    </div>
-                    <span id="daily-percent" class="text-2xl font-bold text-gold leading-none">0%</span>
-                </div>
-                <div class="w-full h-3 bg-white/15 rounded-full overflow-hidden p-0.5">
-                    <div id="daily-progress-bar" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light rounded-full progress-fill" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <div class="relative z-10 border-t border-white/15 pt-4">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <div class="min-w-0">
                         <p class="text-xs font-medium text-gold uppercase tracking-wider">মূল লক্ষ্য (Goal Progress)</p>
@@ -481,7 +459,7 @@
             if (trimmed) {
                 group.title = trimmed;
                 saveState();
-                renderStepPills();
+                renderRoutineView();
             }
         }
 
@@ -651,17 +629,7 @@
             }
         }
 
-        function renderProgress() {
-            const allTodayRows = appState.groups.flatMap(g => g.rows.filter(isRowActiveToday));
-            const doneCount = allTodayRows.filter(r => r.done).length;
-            const totalCount = allTodayRows.length;
-            const dailyPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-
-            document.getElementById('daily-done-count').textContent = doneCount;
-            document.getElementById('daily-total-count').textContent = totalCount;
-            document.getElementById('daily-percent').textContent = `${dailyPct}%`;
-            document.getElementById('daily-progress-bar').style.width = `${dailyPct}%`;
-
+        function renderGoalProgress() {
             const target = Math.max(1, appState.goal.targetTasks || 1);
             const completedTotal = appState.goal.completedTotal || 0;
             const goalPct = Math.min(100, Math.round((completedTotal / target) * 100));
@@ -673,24 +641,33 @@
             document.getElementById('goal-progress-bar').style.width = `${goalPct}%`;
         }
 
-        function renderStepPills() {
-            const pillsContainer = document.getElementById('step-pills');
-            pillsContainer.innerHTML = appState.groups.map((g, idx) => {
+        function buildHeaderPillsHtml() {
+            const pills = appState.groups.map((g, idx) => {
                 const isActive = idx === appState.activeGroupIndex;
                 const todayRows = g.rows.filter(isRowActiveToday);
                 const isComplete = todayRows.length > 0 && todayRows.every(r => r.done);
                 const pillStyle = isActive
-                    ? 'bg-navy text-white border-navy shadow-sm'
+                    ? 'bg-gold text-navy border-gold font-bold shadow-sm'
                     : isComplete
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-navy/40';
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50 hover:bg-emerald-500/30'
+                        : 'bg-white/10 text-slate-200 border-white/20 hover:bg-white/20 hover:text-white';
                 return `
                     <button onclick="selectGroupIndex(${idx})"
-                        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition ${pillStyle}">
+                        class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-semibold border transition whitespace-nowrap ${pillStyle}">
                         ${!isEditMode && isComplete ? '✓ ' : ''}${escapeHtml(g.title)}
                     </button>
                 `;
             }).join('');
+
+            return `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${pills}
+                    <button type="button" onclick="addNewGroupInline()" title="নতুন Task Group যোগ করুন"
+                        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-gold border border-dashed border-gold/50 flex items-center justify-center text-sm font-bold transition shrink-0">
+                        +
+                    </button>
+                </div>
+            `;
         }
 
         function renderRoutineView() {
@@ -699,7 +676,6 @@
             document.getElementById('today-date-label').textContent = `আজ ${todayName}বার • দৈনিক রুটিন ও লক্ষ্য ট্র্যাকার`;
 
             if (appState.groups.length === 0) {
-                document.getElementById('step-pills').innerHTML = '';
                 section.innerHTML = `
                     <div class="rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center bg-slate-50">
                         <p class="text-slate-600 font-medium mb-3">কোনো রুটিন গ্রুপ নেই।</p>
@@ -708,37 +684,58 @@
                         </button>
                     </div>
                 `;
-                renderProgress();
+                renderGoalProgress();
                 return;
             }
 
             if (appState.activeGroupIndex >= appState.groups.length) {
                 appState.activeGroupIndex = appState.groups.length - 1;
             }
-            renderStepPills();
 
             const group = appState.groups[appState.activeGroupIndex];
             const visibleRows = isEditMode ? group.rows : group.rows.filter(isRowActiveToday);
             const allTodayRows = appState.groups.flatMap(g => g.rows.filter(isRowActiveToday));
-            const allCompletedToday = !isEditMode && allTodayRows.length > 0 && allTodayRows.every(r => r.done);
+            const doneCount = allTodayRows.filter(r => r.done).length;
+            const totalCount = allTodayRows.length;
+            const dailyPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+            const allCompletedToday = !isEditMode && totalCount > 0 && doneCount === totalCount;
 
-            const headerHtml = isEditMode
-                ? `
-                    <div class="bg-navy text-white px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-navy">
-                        <input type="text" value="${escapeHtml(group.title)}"
-                            onchange="updateGroupTitle('${group.id}', this.value)"
-                            class="flex-1 bg-white/10 text-gold placeholder-gold/50 border border-gold/40 rounded-lg px-3 py-1.5 text-center text-base sm:text-lg font-bold focus:outline-none focus:ring-2 focus:ring-gold">
-                        <button type="button" onclick="confirmDeleteGroup('${group.id}')" title="গ্রুপ মুছুন"
-                            class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white text-xs font-semibold transition shrink-0">
-                            গ্রুপ মুছুন
-                        </button>
+            // Combined Header Bar: Task Pills (+) + Active Title / Edit Input + Daily Progress Bar
+            const headerBarHtml = `
+                <div class="bg-navy text-white px-4 py-3.5 border-b-2 border-navy space-y-3">
+                    <!-- Top Row: Task Switcher Pills inside Header -->
+                    ${buildHeaderPillsHtml()}
+
+                    <!-- Bottom Row: Active Group Title (Left) & Compact Daily Progress Bar (Right) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-white/15">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            ${isEditMode
+                                ? `
+                                    <input type="text" value="${escapeHtml(group.title)}"
+                                        onchange="updateGroupTitle('${group.id}', this.value)"
+                                        class="flex-1 bg-white/10 text-gold placeholder-gold/50 border border-gold/40 rounded-lg px-3 py-1 text-sm sm:text-base font-bold focus:outline-none focus:ring-2 focus:ring-gold">
+                                    <button type="button" onclick="confirmDeleteGroup('${group.id}')" title="গ্রুপ মুছুন"
+                                        class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white text-[11px] font-semibold transition shrink-0">
+                                        গ্রুপ মুছুন
+                                    </button>
+                                `
+                                : `<h2 class="text-base sm:text-lg font-bold tracking-wide text-gold truncate">${escapeHtml(group.title)}</h2>`
+                            }
+                        </div>
+
+                        <!-- Daily Progress Bar inside Header -->
+                        <div class="w-full sm:w-64 shrink-0">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="text-slate-300 font-medium">আজকের অগ্রগতি: <strong class="text-gold">${doneCount}</strong> / ${totalCount} টি</span>
+                                <span class="font-bold text-gold">${dailyPct}%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden p-0.5">
+                                <div class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light rounded-full progress-fill" style="width: ${dailyPct}%"></div>
+                            </div>
+                        </div>
                     </div>
-                `
-                : `
-                    <div class="bg-navy text-white px-4 py-3 text-center border-b-2 border-navy">
-                        <h2 class="text-lg sm:text-xl font-bold tracking-wide text-gold">${escapeHtml(group.title)}</h2>
-                    </div>
-                `;
+                </div>
+            `;
 
             const rowsHtml = visibleRows.length > 0
                 ? visibleRows.map(r => {
@@ -840,7 +837,7 @@
 
             section.innerHTML = `
                 <div class="rounded-2xl overflow-hidden shadow-sm border-2 border-navy bg-white">
-                    ${headerHtml}
+                    ${headerBarHtml}
                     <div class="overflow-x-auto">
                         <table class="routine-table">
                             <thead>
@@ -861,7 +858,7 @@
                 ${congratsCardHtml}
             `;
 
-            renderProgress();
+            renderGoalProgress();
         }
 
         document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
@@ -880,7 +877,7 @@
                 appState.goal.targetTasks = target;
                 if (shouldReset) appState.goal.completedTotal = 0;
                 saveState();
-                renderProgress();
+                renderGoalProgress();
                 closeGoalModal();
                 showToast('আপনার লক্ষ্য সফলভাবে আপডেট করা হয়েছে!');
             }
